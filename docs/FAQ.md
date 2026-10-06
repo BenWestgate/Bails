@@ -151,7 +151,7 @@ If you shutdown Bitcoin Core safely, waiting for it to exit before shutting down
 If you shutdown Tails without exiting Bitcoin Core safely, or by yanking the USB stick out, it is possible to corrupt the blockchain database and lose your progress. Only remove the USB to shutdown Tails in an emergency.
 
 ## How do I update CipherStick?
-Click **Applications > Favorites > CipherStick > Settings > Update CipherStick**. Make sure you still Trust this repository and it has retained a good reputation before doing so.
+Choose **Applications > Favorites > CipherStick > Settings > Update CipherStick**. The updater fetches versioned tags, verifies the selected tag with the release key pinned in the installed CipherStick, and executes only the authenticated tag contents. If no correctly signed newer release is available, the update fails closed. See [Authenticated CipherStick Releases](RELEASES.md).
 
 ## Can I browse the web on my CipherStick?
 Treat CipherStick as a single-purpose Bitcoin computer. Use Tor Browser only for what directly comes before a bitcoin transaction, such as opening an invoice or a CipherStick bug report, and avoid it entirely when the wallet holds large amounts. Don't download files or type terminal commands you don't understand.
