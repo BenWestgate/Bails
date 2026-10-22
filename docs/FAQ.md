@@ -132,7 +132,7 @@ No. Codex32 shares can be entered in any order until the recovery threshold is r
 5. Random write speed should be over 10 MB/s if you have 8 GB of RAM or less. Sequential read speed helps for rescanning wallets but not IBD.
 6. Avoid restarting Tails and using lots of bandwidth on other devices until it completes.
 
-NOTE: CipherStick does not use [AssumeUTXO](https://bitcoinops.org/en/topics/assumeutxo/) yet, so the first sync still takes hours to weeks. Support is planned in [#92](https://github.com/BenWestgate/Bails/issues/92).
+NOTE: CipherStick can be usable in hours instead of days thanks to a feature called [AssumeUTXO](https://bitcoinops.org/en/topics/assumeutxo/). For extra high value transactions you should wait for the background initial block download to sync.
 
 ## How reliable is my USB stick?
 For reliability, it SHOULD be a new USB stick, not a heavily used one, and it SHOULD be kept cool in use and in storage. More RAM on the PC and a larger USB stick reduce wear: a larger stick prunes less often during the initial sync, and each prune writes the cached chainstate to the stick. Shutting down the node less often also helps. Further, some "Industrial" SD cards have better temperature and data loss resistance in storage than fast/large consumer USB sticks, these could be better for infrequently updated backups.
@@ -157,8 +157,16 @@ Treat CipherStick as a single-purpose Bitcoin computer. Use Tor Browser only for
 
 Every other app you run adds risk, even inside Tails. CipherStick can't uninstall the apps that come with Tails, so the safest habit is simply not to open them.
 
+## Can I use AssumeUTXO to start Bitcoin Core sooner?
+
+Yes. On first install CipherStick offers to load a compatible Bitcoin Core UTXO snapshot, and the same action is available later from **CipherStick > Settings > Load AssumeUTXO Snapshot**. Bitcoin Core verifies the snapshot against a hash compiled into the installed release, then continues full historical validation in the background.
+
+Bitcoin Core does not publish a canonical snapshot download source. CipherStick therefore does not automatically download or trust one; obtain the snapshot separately from a node or handoff you choose. An incompatible or modified snapshot is rejected by Bitcoin Core and normal synchronization continues.
+
 ## How can I copy the block chain from a Bitcoin node I already have?
-By copying the _blocks_ and _chainstate_ folders from your Bitcoin [data directory](https://github.com/bitcoin/bitcoin/blob/master/doc/files.md#data-directory-location). If you don't trust this node is not compromised, do NOT do this, wait for CipherStick to synchronize.
+Prefer an AssumeUTXO snapshot (see above) if you only want to start sooner: Bitcoin Core checks it against a hash built into the release, so you do not have to trust where it came from.
+
+Otherwise, copy the _blocks_ and _chainstate_ folders from your Bitcoin [data directory](https://github.com/bitcoin/bitcoin/blob/master/doc/files.md#data-directory-location). If you don't trust this node is not compromised, do NOT do this, wait for CipherStick to synchronize.
 
 **External drive**: Plug it in while Tails is running. Use the _Files_ browser to copy the _chainstate_ and _blocks_ folders to _~/Persistent/.bitcoin_.
 
