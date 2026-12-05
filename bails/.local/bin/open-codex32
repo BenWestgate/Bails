@@ -22,7 +22,7 @@
 
 set -euo pipefail
 
-readonly REVISION="1938b604182b5553f4e724fd2aea814496a24cd4"
+readonly REVISION="d5d4edbaa943fa8c7f3329298a78b04afbdb9c24"
 readonly DATA_HOME="${XDG_DATA_HOME:-/live/persistence/TailsData_unlocked/dotfiles/.local/share}"
 readonly SOURCE_DIR="$DATA_HOME/python-codex32"
 readonly BITCOIN_DATA_DIR="/live/persistence/TailsData_unlocked/Persistent/.bitcoin"
@@ -136,7 +136,13 @@ main() {
         exit 1
     fi
 
-    exec env PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$SOURCE_DIR/src" python3 -P -m codex32_gui
+    # Tor Browser on Tails can't read Persistent Storage, so give the
+    # GUI's printable forms a folder it can open.
+    forms="$HOME/Tor Browser/codex32 forms"
+    mkdir -p "$forms" && cp "$SOURCE_DIR"/src/codex32_gui/forms/*.html "$forms/" ||
+        forms=''
+    exec env PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$SOURCE_DIR/src" \
+        ${forms:+CODEX32_FORMS_DIR="$forms"} python3 -P -m codex32_gui
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
