@@ -31,10 +31,10 @@ if [ -d "$DATA_DIR/chainstate_snapshot" ]; then
 fi
 
 # Snapshots whose hashes Core compiles in; it rejects any other file.
-# Each needs at least the Core major version listed. Ava Chow, who adds
-# the hashes to Core, hosts the newest. The fallback, from the
-# bitcoin-snapshots.jaonoctus.dev mirror, leaves more blocks to sync.
+# Each needs at least the Core major version listed. Hosts: Ava Chow, who
+# adds the hashes to Core, and the bitcoin-snapshots.jaonoctus.dev mirror.
 readonly MIRRORS=('32 https://achow101.com/files/utxo-snapshots/utxo-965000.dat'
+    '32 https://files-vps02.jaonoctus.dev/utxo-965000.dat'
     '31 https://files-vps02.jaonoctus.dev/utxo-935000.dat')
 readonly SNAPSHOT=${MIRRORS[0]##*/} SNAPSHOT_BYTES=9468312119
 
@@ -79,15 +79,18 @@ fi
 if [ -n "${download:-}" ]; then
     printf '\033]2;Downloading the UTXO snapshot...\a'
     core_major=$(bitcoind --version | grep -oPm1 'version v\K[0-9]+')
-    for mirror in "${MIRRORS[@]}"; do
+    # Newest first, random order among equals to share the hosts' bandwidth
+    mapfile -t mirrors < <(printf '%s\n' "${MIRRORS[@]}" | shuf | sort -srnk1,1)
+    for mirror in "${mirrors[@]}"; do
         url=${mirror#* } snapshot=
         ((${core_major:-0} >= ${mirror%% *})) || continue
         snapshot="$DATA_DIR/${url##*/}"
+        # Only one snapshot fits: drop other heights' partial downloads
+        find "$DATA_DIR" -maxdepth 1 -name 'utxo-*.dat' ! -name "${url##*/}" -delete
         # Cap the file (older snapshots can be larger) so a bad mirror
         # cannot fill the stick
         (ulimit -f $((SNAPSHOT_BYTES * 11 / 10240)) &&
             wget --continue --tries=5 --directory-prefix="$DATA_DIR" "$url") && break
-        rm -f -- "$snapshot" # Room for the next mirror's file
         snapshot=
     done
     if [ -z "$snapshot" ]; then
