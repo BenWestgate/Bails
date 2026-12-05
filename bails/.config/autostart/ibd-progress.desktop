@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Backup reminder
+Exec=/live/persistence/TailsData_unlocked/dotfiles/.local/bin/ibd-progress
+Terminal=false
+NoDisplay=true
