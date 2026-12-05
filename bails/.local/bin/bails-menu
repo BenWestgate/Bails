@@ -92,6 +92,11 @@ case "$response" in
 "") exit ;;
 esac
 
+# A CryoStick never goes online, so show how to update it instead.
+if [ "$name" = CryoStick ] && [[ $response2 == Update* ]]; then
+    exec xdg-open "$XDG_DATA_HOME/bails/docs/CRYOSTICK.md"
+fi
+
 case "$response2" in
     "Donate") xdg-open bitcoin:bc1qtp5zkexpz5etahs3367vmg7yvtvjzyge4yepnl ;;
     "Report a Bug") tor-browser https://github.com/BenWestgate/Bails/issues ;;
