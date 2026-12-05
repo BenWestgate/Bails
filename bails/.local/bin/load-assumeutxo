@@ -1,0 +1,157 @@
+#!/bin/bash
+
+# Copyright (c) 2026 Ben Westgate
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in
+# all copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+# THE SOFTWARE.
+
+set -u
+
+export DATA_DIR="/live/persistence/TailsData_unlocked/Persistent/.bitcoin"
+
+if [ -d "$DATA_DIR/chainstate_snapshot" ]; then
+    zenity --info --title='AssumeUTXO already active' \
+        --text='Bitcoin Core already has a snapshot chainstate. Background validation will continue automatically.'
+    exit 0
+fi
+
+# Snapshots whose hashes Core compiles in; it rejects any other file.
+# Each needs at least the Core major version listed. Hosts: Ava Chow, who
+# adds the hashes to Core, and the bitcoin-snapshots.jaonoctus.dev mirror.
+readonly MIRRORS=('32 https://achow101.com/files/utxo-snapshots/utxo-965000.dat'
+    '32 https://files-vps02.jaonoctus.dev/utxo-965000.dat'
+    '31 https://files-vps02.jaonoctus.dev/utxo-935000.dat')
+readonly SNAPSHOT=${MIRRORS[0]##*/} SNAPSHOT_BYTES=9468312119
+readonly CAP=$((SNAPSHOT_BYTES * 11 / 10)) # Older snapshots can be larger
+
+snapshot="${1:-}"
+if [ -z "$snapshot" ]; then
+    choice="$(zenity --question --title='Start Bitcoin Core sooner?' --width=480 \
+        --text="Bitcoin Core can be usable in hours instead of days by loading a UTXO snapshot, while it checks the full history in the background.\n\nCipherStick can download it over Tor ($((SNAPSHOT_BYTES / 10 ** 9)) GB). Bitcoin Core rejects any snapshot that does not match the one built into it." \
+        --ok-label='Download' --extra-button='Choose File' --cancel-label='Use Normal Sync')" ||
+        [ "$choice" = 'Choose File' ] || exit 0
+    if [ -n "$choice" ]; then
+        snapshot="$(zenity --file-selection --title='Choose Bitcoin Core UTXO snapshot')" || exit 0
+    else
+        download=1 snapshot="$DATA_DIR/$SNAPSHOT"
+    fi
+fi
+
+if [ -z "${download:-}" ] && [ ! -f "$snapshot" ]; then
+    zenity --error --title='Snapshot not found' --text="The selected file does not exist:\n$snapshot"
+    exit 1
+fi
+
+if ! info=$(bitcoin-cli -rpcwait -rpcwaittimeout=30 getblockchaininfo); then
+    zenity --error --title='Bitcoin Core is not running' \
+        --text='Start Bitcoin Core and wait for it to finish starting, then try again.'
+    exit 1
+fi
+
+# Room for a download and a second chainstate. Pruned blocks stay within
+# the prune target, which Core splits between the two chainstates.
+sizes=/live/persistence/TailsData_unlocked/dotfiles/.local/state/core-assumed-sizes
+chainstate=$(($(sed -n 's/^chain_state_gb=//p' "$sizes") * 10 ** 9))
+file=0 # Counts a whole download, even if part of it is already here
+[ -n "${download:-}" ] && file=$CAP
+# Unpruned, blocks also keep growing to the whole chain
+grep -q '"pruned": false' <<<"$info" && blocks=$(($(sed -n 's/^blockchain_gb=//p' "$sizes") * 10 ** 9 -
+    $(grep -oPm1 '"size_on_disk": \K[0-9]+' <<<"$info")))
+short=$((file + ${blocks:-0} + 2 * chainstate - $(du -sb "$DATA_DIR/chainstate" | cut -f1) -
+    $(df -B1 --output=avail "$DATA_DIR" | tail -1)))
+if ((short > 0)); then
+    zenity --error --title='More Persistent Storage required' --width=480 \
+        --text="AssumeUTXO needs $((short / 10 ** 9 + 1)) GB more free space. Normal synchronization continues."
+    exit 1
+fi
+
+if [ -n "${download:-}" ]; then
+    printf '\033]2;Downloading the UTXO snapshot...\a'
+    core_major=$(bitcoind --version | grep -oPm1 'version v\K[0-9]+')
+    # Newest first, random order among equals to share the hosts' bandwidth
+    mapfile -t mirrors < <(printf '%s\n' "${MIRRORS[@]}" | shuf | sort -srnk1,1)
+    for mirror in "${mirrors[@]}"; do
+        url=${mirror#* } snapshot=
+        ((${core_major:-0} >= ${mirror%% *})) || continue
+        snapshot="$DATA_DIR/${url##*/}"
+        # Only one snapshot fits: drop other heights' partial downloads
+        find "$DATA_DIR" -maxdepth 1 -name 'utxo-*.dat' ! -name "${url##*/}" -delete
+        # Cap the file so a bad mirror cannot fill the stick
+        (ulimit -f $((CAP / 1024)) && wget --continue --tries=5 \
+            --progress=dot:mega --directory-prefix="$DATA_DIR" "$url" 2>&1) |
+            sed -un 's/.* \([0-9]\+\)% *[^ ]* *\([^ =]*\)$/\1\n# About \2 left. Keep this computer on./p' |
+            zenity --progress --title='Downloading the UTXO snapshot' --width=480 \
+                --auto-close --text="Connecting to ${url#*//} over Tor..."
+        status=("${PIPESTATUS[@]}")
+        if ((status[2])); then # Cancelled: wget stops, the partial file stays
+            zenity --info --title='Download paused' --width=480 \
+                --text='Choose Load AssumeUTXO Snapshot in Settings to resume it.'
+            exit 0
+        fi
+        ((status[0])) || break
+        ((status[0] == 128 + 25)) && rm -f -- "$snapshot" # Over the cap
+        snapshot=
+    done
+    if [ -z "$snapshot" ]; then
+        zenity --error --title='Snapshot download failed' --text='No mirror could be downloaded from. Normal synchronization continues.'
+        exit 1
+    fi
+fi
+
+zenity --info --title='Bitcoin Core will verify the snapshot' \
+    --text='CipherStick does not trust the snapshot source. Bitcoin Core loadtxoutset accepts only snapshot hashes compiled into the installed Bitcoin Core release. Full historical validation continues in the background after the snapshot becomes active.'
+
+loaded=0
+load_output=
+for ((attempt = 1; attempt <= 120; attempt++)); do
+    if load_output="$(bitcoin-cli -rpcclienttimeout=0 loadtxoutset "$snapshot" 2>&1)"; then
+        loaded=1
+        break
+    fi
+    if grep -q 'must appear in the headers chain' <<<"$load_output"; then
+        ((attempt == 1)) && zenity --notification \
+            --text='Waiting for Bitcoin Core to download the snapshot base header.'
+        sleep 5
+        continue
+    fi
+    break
+done
+
+if ((loaded)); then
+    printf '%s\n' "$load_output"
+    zenity --info --title='AssumeUTXO loaded' \
+        --text='The snapshot chainstate is active. Bitcoin Core will sync it toward the tip while validating the historical chain in the background.'
+    if [ -n "${download:-}" ] || zenity --question --title='Delete snapshot file?' \
+        --text='Bitcoin Core no longer needs the imported snapshot file after loadtxoutset succeeds. Delete the source file to reclaim its storage space?' \
+        --ok-label='Delete Snapshot' --cancel-label='Keep Snapshot'; then
+        rm -f -- "$snapshot" || zenity --error --title='Snapshot not deleted' \
+            --text="CipherStick could not delete the snapshot file. Delete it in Files to reclaim the space."
+    fi
+    exit 0
+elif grep -q 'must appear in the headers chain' <<<"$load_output"; then
+    zenity --error --title='Bitcoin Core headers are still syncing' \
+        --text='The snapshot base header was not available after 10 minutes. Leave Bitcoin Core running so header synchronization can continue, then try the snapshot again.'
+    exit 1
+else
+    [ -n "${download:-}" ] && rm -f -- "$snapshot"
+    zenity --error --title='AssumeUTXO rejected' --no-markup \
+        --text="Bitcoin Core did not load the snapshot. Normal initial block download will continue.
+
+Bitcoin Core said: $load_output"
+    exit 1
+fi
