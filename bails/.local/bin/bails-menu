@@ -65,6 +65,10 @@ Bitcoin Core will continue to connect to both clearnet and Tor (onion) peers.' -
     fi
 }
 
+# A CryoStick never goes online: one offline procedure updates it.
+updates=(--extra-button="Update Bitcoin Core" --extra-button="Update CipherStick")
+[ "$name" != CryoStick ] || updates=(--extra-button="Update CryoStick")
+
 # Display menu and get user response
 response=$(zenity --question --window-icon="$XDG_DATA_HOME/icons/bails128.png" \
     --icon-name="bails128" --title="$name menu" \
@@ -83,7 +87,7 @@ case "$response" in
 "Bitcoin QR") bails-qr ;;
 "Settings") response2=$(zenity --window-icon="$XDG_DATA_HOME/icons/bails128.png" --question \
         --width=480 --icon-name=org.gnome.Settings --title=Settings --text="Configure Bitcoin Core on Tails\n\nWarning: Only install or update software retaining a good reputation." \
-        --extra-button="Update Bitcoin Core" --extra-button="Update CipherStick" --extra-button="Network Privacy" \
+        "${updates[@]}" --extra-button="Network Privacy" \
         --switch) ;;
 "Help") response2=$(zenity --window-icon="$LOCAL/share/icons/bails128.png" --question \
         --icon-name="help-faq-symbolic" --title="Help Menu" --text="" \
@@ -103,6 +107,9 @@ case "$response2" in
         -- install-core ;;
     "Update CipherStick") kgx --title="Updating CipherStick..." \
         -- /bin/bash -c "git clone https://github.com/benwestgate/bails --depth=1 && bails/b --update" ;;
+    "Update CryoStick") awk '/^## /{p = $0 == "## Update a CryoStick"} p' \
+        "$XDG_DATA_HOME/bails/docs/CRYOSTICK.md" | zenity --text-info \
+        --title="Update CryoStick" --width=640 --height=600; bails-menu ;;
     "Network Privacy") onlynet_onion; bails-menu ;;
     "") bails-menu
 esac

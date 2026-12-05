@@ -5,6 +5,12 @@ create your wallet on it and sign with it. Your CipherStick keeps a
 watch-only copy of the wallet, so it can show your balance and receive,
 but it cannot spend.
 
+This adapts Bitcoin Core's [offline signing
+tutorial](https://github.com/bitcoin/bitcoin/blob/master/doc/offline-signing-tutorial.md).
+Files cross between the computers as QR codes instead of on a USB stick,
+the offline computer runs a copy of your CipherStick, and the signing
+wallet is filled from your codex32 backup.
+
 | | CipherStick | CryoStick |
 |---|---|---|
 | Network | Online, over Tor | Never online |
@@ -127,3 +133,45 @@ If you forget to close the wallet, Bitcoin Core shows
 "Skipping -wallet path that doesn't exist" at its next start. Click
 **OK**: codex32 can't reach Bitcoin Core until you do. To stop the
 message, create a wallet with the same name again and close it.
+
+## Update a CryoStick
+
+Only update a CryoStick when a release fixes something that matters
+offline, such as signing, codex32 or a Tails security problem. Every
+update puts new code on the computer that holds your keys.
+
+An update is only as safe as the CipherStick it comes from.
+
+On a CryoStick, **Settings** > **Update CryoStick** shows these steps.
+You need a spare USB stick named `TRANSFER`. Keep it with you until you
+finish.
+
+1. On the CipherStick, use **Update CipherStick** and **Update Bitcoin
+   Core**, then open **codex32** once so it installs its update.
+2. Plug in the transfer stick, open **Console** and copy the updates:
+
+   ```bash
+   tar -cf /media/amnesia/TRANSFER/update.tar \
+       -C /live/persistence/TailsData_unlocked/dotfiles \
+       --exclude=.local/state --exclude=.local/share/bitcoin \
+       .local .config/autostart
+   ```
+
+3. Start the CipherStick on the offline computer, plug in the CryoStick
+   and choose **Apps** > **Tails** > **Tails Cloner**. Leave **Clone the
+   current Persistent Storage** unselected, so the CryoStick keeps its
+   own, and click **Upgrade**. See [Upgrading by cloning from another
+   Tails](https://tails.net/doc/upgrade/clone/).
+4. Start the CryoStick, plug in the transfer stick, open **Console** and
+   install the updates:
+
+   ```bash
+   stop-btc
+   tar -xf /media/amnesia/TRANSFER/update.tar \
+       -C /live/persistence/TailsData_unlocked/dotfiles
+   ```
+
+5. Restart. CryoStick restores its own launcher name and icon when you
+   log in.
+6. Update any backup CryoSticks the same way, from step 3. Then delete
+   `update.tar` from the transfer stick.
