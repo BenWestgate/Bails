@@ -160,7 +160,7 @@ Every other app you run adds risk, even inside Tails. CipherStick can't uninstal
 
 ## Can I use AssumeUTXO to start Bitcoin Core sooner?
 
-Yes. On first install CipherStick offers to download a UTXO snapshot (about 9.5 GB) over Tor, or to load one you already have. The same choice is in **CipherStick > Settings > Load AssumeUTXO Snapshot**. Bitcoin Core rejects any snapshot that doesn't match a hash compiled into the installed release, so the download source doesn't need to be trusted. Core then checks the full history in the background.
+Yes. On first install CipherStick offers to download a UTXO snapshot (about 9.5 GB) over Tor, or to load one you already have. The same choice is in **CipherStick > Settings > Load AssumeUTXO Snapshot**. Bitcoin Core rejects any snapshot that doesn't match a hash compiled into the installed release, so the download source doesn't need to be trusted. Core then checks the full history in the background. This needs room for the snapshot and two copies of the chainstate, so it works on 64 GB sticks but not on 32 GB ones, which sync normally.
 
 CipherStick downloads from Bitcoin Core maintainer Ava Chow, who adds the snapshot hashes to Bitcoin Core, and falls back to the [bitcoin-snapshots.jaonoctus.dev](https://bitcoin-snapshots.jaonoctus.dev) mirror. An interrupted download resumes when you choose the Settings action again. If both fail, normal synchronization continues.
 
