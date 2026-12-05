@@ -27,8 +27,9 @@ but it cannot spend.
    Storage first, then choose **+** (Additional Settings) > **Offline Mode**.
    If the CipherStick saved its Welcome Screen settings, unlocking restores
    them and turns Offline Mode off again. Do not set an Administration Password.
-6. CipherStick sees that Offline Mode was selected and asks
-   **Make a CryoStick?** Choose **Make CryoStick**.
+6. A copy made with **Make CryoStick** is already a CryoStick and shuts
+   down if Offline Mode was not selected. A copy made later from the menu
+   asks **Make a CryoStick?** Choose **Make CryoStick**.
 7. If the **Welcome Screen** feature of the Persistent Storage is not
    enabled, CryoStick opens Persistent Storage and waits for you to turn it on.
 8. If CryoStick finds physical network hardware, shut down and disable or
