@@ -89,8 +89,18 @@ if [ -n "${download:-}" ]; then
         find "$DATA_DIR" -maxdepth 1 -name 'utxo-*.dat' ! -name "${url##*/}" -delete
         # Cap the file (older snapshots can be larger) so a bad mirror
         # cannot fill the stick
-        (ulimit -f $((SNAPSHOT_BYTES * 11 / 10240)) &&
-            wget --continue --tries=5 --directory-prefix="$DATA_DIR" "$url") && break
+        (ulimit -f $((SNAPSHOT_BYTES * 11 / 10240)) && wget --continue --tries=5 \
+            --progress=dot:mega --directory-prefix="$DATA_DIR" "$url" 2>&1) |
+            sed -un 's/.* \([0-9]\+\)% *[^ ]* *\([^ =]*\)$/\1\n# About \2 left. Keep this computer on./p' |
+            zenity --progress --title='Downloading the UTXO snapshot' --width=480 \
+                --auto-close --text="Connecting to ${url#*//} over Tor..."
+        status=("${PIPESTATUS[@]}")
+        if ((status[2])); then # Cancelled: wget stops, the partial file stays
+            zenity --info --title='Download paused' --width=480 \
+                --text='Choose Load AssumeUTXO Snapshot in Settings to resume it.'
+            exit 0
+        fi
+        ((status[0])) || break
         snapshot=
     done
     if [ -z "$snapshot" ]; then
