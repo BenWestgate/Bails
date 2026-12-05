@@ -57,19 +57,22 @@ if [ -z "${download:-}" ] && [ ! -f "$snapshot" ]; then
     exit 1
 fi
 
-if ! bitcoin-cli -rpcwait -rpcwaittimeout=30 getblockchaininfo >/dev/null; then
+if ! info=$(bitcoin-cli -rpcwait -rpcwaittimeout=30 getblockchaininfo); then
     zenity --error --title='Bitcoin Core is not running' \
         --text='Start Bitcoin Core and wait for it to finish starting, then try again.'
     exit 1
 fi
 
-# Room for the rest of a download and a second chainstate. Blocks stay
-# within the prune target, which Core splits between the two chainstates.
+# Room for a download and a second chainstate. Pruned blocks stay within
+# the prune target, which Core splits between the two chainstates.
 sizes=/live/persistence/TailsData_unlocked/dotfiles/.local/state/core-assumed-sizes
 chainstate=$(($(sed -n 's/^chain_state_gb=//p' "$sizes") * 10 ** 9))
 file=0 # Counts a whole download, even if part of it is already here
 [ -n "${download:-}" ] && file=$CAP
-short=$((file + 2 * chainstate - $(du -sb "$DATA_DIR/chainstate" | cut -f1) -
+# Unpruned, blocks also keep growing to the whole chain
+grep -q '"pruned": false' <<<"$info" && blocks=$(($(sed -n 's/^blockchain_gb=//p' "$sizes") * 10 ** 9 -
+    $(grep -oPm1 '"size_on_disk": \K[0-9]+' <<<"$info")))
+short=$((file + ${blocks:-0} + 2 * chainstate - $(du -sb "$DATA_DIR/chainstate" | cut -f1) -
     $(df -B1 --output=avail "$DATA_DIR" | tail -1)))
 if ((short > 0)); then
     zenity --error --title='More Persistent Storage required' --width=480 \
