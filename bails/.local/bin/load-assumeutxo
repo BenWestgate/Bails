@@ -37,6 +37,7 @@ readonly MIRRORS=('32 https://achow101.com/files/utxo-snapshots/utxo-965000.dat'
     '32 https://files-vps02.jaonoctus.dev/utxo-965000.dat'
     '31 https://files-vps02.jaonoctus.dev/utxo-935000.dat')
 readonly SNAPSHOT=${MIRRORS[0]##*/} SNAPSHOT_BYTES=9468312119
+readonly CAP=$((SNAPSHOT_BYTES * 11 / 10)) # Older snapshots can be larger
 
 snapshot="${1:-}"
 if [ -z "$snapshot" ]; then
@@ -67,7 +68,7 @@ fi
 sizes=/live/persistence/TailsData_unlocked/dotfiles/.local/state/core-assumed-sizes
 chainstate=$(($(sed -n 's/^chain_state_gb=//p' "$sizes") * 10 ** 9))
 file=0 # Counts a whole download, even if part of it is already here
-[ -n "${download:-}" ] && file=$SNAPSHOT_BYTES
+[ -n "${download:-}" ] && file=$CAP
 short=$((file + 2 * chainstate - $(du -sb "$DATA_DIR/chainstate" | cut -f1) -
     $(df -B1 --output=avail "$DATA_DIR" | tail -1)))
 if ((short > 0)); then
@@ -87,9 +88,8 @@ if [ -n "${download:-}" ]; then
         snapshot="$DATA_DIR/${url##*/}"
         # Only one snapshot fits: drop other heights' partial downloads
         find "$DATA_DIR" -maxdepth 1 -name 'utxo-*.dat' ! -name "${url##*/}" -delete
-        # Cap the file (older snapshots can be larger) so a bad mirror
-        # cannot fill the stick
-        (ulimit -f $((SNAPSHOT_BYTES * 11 / 10240)) && wget --continue --tries=5 \
+        # Cap the file so a bad mirror cannot fill the stick
+        (ulimit -f $((CAP / 1024)) && wget --continue --tries=5 \
             --progress=dot:mega --directory-prefix="$DATA_DIR" "$url" 2>&1) |
             sed -un 's/.* \([0-9]\+\)% *[^ ]* *\([^ =]*\)$/\1\n# About \2 left. Keep this computer on./p' |
             zenity --progress --title='Downloading the UTXO snapshot' --width=480 \
@@ -101,6 +101,7 @@ if [ -n "${download:-}" ]; then
             exit 0
         fi
         ((status[0])) || break
+        ((status[0] == 128 + 25)) && rm -f -- "$snapshot" # Over the cap
         snapshot=
     done
     if [ -z "$snapshot" ]; then
