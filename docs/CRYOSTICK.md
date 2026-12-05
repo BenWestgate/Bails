@@ -142,9 +142,9 @@ update puts new code on the computer that holds your keys.
 
 An update is only as safe as the CipherStick it comes from.
 
-**Update CipherStick** and **Update Bitcoin Core** need the internet, so
-on a CryoStick they open this guide instead. You need a spare USB stick
-named `TRANSFER`. Keep it with you until you finish.
+On a CryoStick, **Settings** > **Update CryoStick** shows these steps.
+You need a spare USB stick named `TRANSFER`. Keep it with you until you
+finish.
 
 1. On the CipherStick, use **Update CipherStick** and **Update Bitcoin
    Core**, then open **codex32** once so it installs its update.
