@@ -140,14 +140,11 @@ Only update a CryoStick when a release fixes something that matters
 offline, such as signing, codex32 or a Tails security problem. Every
 update puts new code on the computer that holds your keys.
 
-An update is only as trustworthy as the CipherStick it comes from, just
-like the CryoStick you first copied from it. If someone controls your
-CipherStick, they also control the update and anything you could check
-it with, so no extra step on the CryoStick would catch them.
+An update is only as safe as the CipherStick it comes from.
 
 **Update CipherStick** and **Update Bitcoin Core** need the internet, so
 on a CryoStick they open this guide instead. You need a spare USB stick
-named `TRANSFER`.
+named `TRANSFER`. Keep it with you until you finish.
 
 1. On the CipherStick, use **Update CipherStick** and **Update Bitcoin
    Core**, then open **codex32** once so it installs its update.
@@ -166,12 +163,13 @@ named `TRANSFER`.
    own, and click **Upgrade**. See [Upgrading by cloning from another
    Tails](https://tails.net/doc/upgrade/clone/).
 4. Start the CryoStick, plug in the transfer stick, open **Console** and
-   install the updates:
+   install the updates, then wipe the transfer stick:
 
    ```bash
    stop-btc
    tar -xf /media/amnesia/TRANSFER/update.tar \
        -C /live/persistence/TailsData_unlocked/dotfiles
+   rm /media/amnesia/TRANSFER/update.tar
    ```
 
 5. Restart. CryoStick restores its own launcher name and icon when you
