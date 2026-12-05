@@ -66,8 +66,8 @@ fi
 # within the prune target, which Core splits between the two chainstates.
 sizes=/live/persistence/TailsData_unlocked/dotfiles/.local/state/core-assumed-sizes
 chainstate=$(($(sed -n 's/^chain_state_gb=//p' "$sizes") * 10 ** 9))
-file=0
-[ -n "${download:-}" ] && file=$((SNAPSHOT_BYTES - $(du -cb "$DATA_DIR"/utxo-*.dat 2>/dev/null | tail -1 | cut -f1)))
+file=0 # Counts a whole download, even if part of it is already here
+[ -n "${download:-}" ] && file=$SNAPSHOT_BYTES
 short=$((file + 2 * chainstate - $(du -sb "$DATA_DIR/chainstate" | cut -f1) -
     $(df -B1 --output=avail "$DATA_DIR" | tail -1)))
 if ((short > 0)); then
