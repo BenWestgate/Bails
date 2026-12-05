@@ -56,37 +56,21 @@ if [ -z "${download:-}" ] && [ ! -f "$snapshot" ]; then
     exit 1
 fi
 
-if ! info="$(bitcoin-cli -rpcwait -rpcwaittimeout=30 getblockchaininfo)"; then
+if ! bitcoin-cli -rpcwait -rpcwaittimeout=30 getblockchaininfo >/dev/null; then
     zenity --error --title='Bitcoin Core is not running' \
         --text='Start Bitcoin Core and wait for it to finish starting, then try again.'
     exit 1
 fi
-num() { grep -oPm1 "\"$1\": \K[0-9]+" <<<"$info"; }
+
+# Room for the rest of a download and a second chainstate. Blocks stay
+# within the prune target, which Core splits between the two chainstates.
 sizes=/live/persistence/TailsData_unlocked/dotfiles/.local/state/core-assumed-sizes
 chainstate=$(($(sed -n 's/^chain_state_gb=//p' "$sizes") * 10 ** 9))
-chain=$(($(sed -n 's/^blockchain_gb=//p' "$sizes") * 10 ** 9))
-file_bytes=0 # The rest of a download, less any mirror's partial file
-if [ -n "${download:-}" ]; then
-    partial=$(du -cb "$DATA_DIR"/utxo-*.dat 2>/dev/null | tail -1 | cut -f1)
-    file_bytes=$((SNAPSHOT_BYTES > partial ? SNAPSHOT_BYTES - partial : 0))
-fi
-# Core keeps two chainstates until background validation ends, and blocks
-# grow to the prune target (or the whole chain). Keep 2 GB spare.
-limit=$(num prune_target_size) || limit=$chain
-growth=$((limit > $(num size_on_disk) ? limit - $(num size_on_disk) : 0))
-current=$(du -sb "$DATA_DIR/chainstate" | cut -f1)
-short=$((2 * chainstate - current + file_bytes + growth + 2 * 10 ** 9 -
+file=0
+[ -n "${download:-}" ] && file=$((SNAPSHOT_BYTES - $(du -cb "$DATA_DIR"/utxo-*.dat 2>/dev/null | tail -1 | cut -f1)))
+short=$((file + 2 * chainstate - $(du -sb "$DATA_DIR/chainstate" | cut -f1) -
     $(df -B1 --output=avail "$DATA_DIR" | tail -1)))
-fit_mib=$(((limit - short) / 1048576))
-if ((short > 0 && fit_mib >= 550)) && grep -q '"pruned": true' <<<"$info"; then
-    # Core reads prune only at startup. Later starts get wrapped's refit.
-    zenity --question --title='Keep fewer blocks?' --width=480 \
-        --text="AssumeUTXO needs room for a second chainstate. CipherStick will keep $((fit_mib / 1024)) GB of blocks instead of $((limit / 2 ** 30)) GB and restart Bitcoin Core." \
-        --ok-label='Lower and Restart' --cancel-label='Use Normal Sync' || exit 0
-    stop-btc >/dev/null
-    wrapped bitcoin-qt -min -startupnotify=chainstate-preload -prune="$fit_mib"
-    bitcoin-cli -rpcwait -rpcwaittimeout=600 getblockchaininfo >/dev/null || exit 1
-elif ((short > 0)); then
+if ((short > 0)); then
     zenity --error --title='More Persistent Storage required' --width=480 \
         --text="AssumeUTXO needs $((short / 10 ** 9 + 1)) GB more free space. Normal synchronization continues."
     exit 1
