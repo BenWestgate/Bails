@@ -153,7 +153,10 @@ if [ -n "${download:-}" ]; then
     printf '\033]2;Downloading the UTXO snapshot...\a'
     for url in "${MIRRORS[@]}"; do
         snapshot="$DATA_DIR/${url##*/}"
-        wget --continue --tries=5 --directory-prefix="$DATA_DIR" "$url" && break
+        # Cap the file (older snapshots can be larger) so a bad mirror
+        # cannot fill the stick
+        (ulimit -f $((SNAPSHOT_BYTES * 11 / 10240)) &&
+            wget --continue --tries=5 --directory-prefix="$DATA_DIR" "$url") && break
         rm -f -- "$snapshot" # Room for the next mirror's file
         snapshot=
     done
