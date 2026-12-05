@@ -23,8 +23,8 @@
 set -euo pipefail
 
 readonly REPOSITORY="https://github.com/BenWestgate/python-codex32.git"
-readonly REVISION="1938b604182b5553f4e724fd2aea814496a24cd4"
-readonly REVISION_REF="refs/tags/bails-recovery-1938b60"
+readonly REVISION="d5d4edbaa943fa8c7f3329298a78b04afbdb9c24"
+readonly REVISION_REF="refs/heads/claude/one-gui-branch"
 readonly DATA_HOME="${XDG_DATA_HOME:-/live/persistence/TailsData_unlocked/dotfiles/.local/share}"
 readonly SOURCE_DIR="$DATA_HOME/python-codex32"
 
