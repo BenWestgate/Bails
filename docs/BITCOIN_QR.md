@@ -31,6 +31,13 @@ that you can spend, or that nobody else has the keys. A watch-only wallet
 cannot sign. Verify the spending policy and required keys before sending
 funds. For an encrypted wallet, make sure you can unlock it.
 
+## Pay a scanned address
+
+On the CipherStick, choose **Scan QR** and scan the payee's address.
+If no open wallet owns it, choose **Pay in Bitcoin Core** to fill the
+**Send** tab, with any amount and label from a `bitcoin:` URI.
+A CryoStick only checks addresses.
+
 ## Move a transaction for signing
 
 1. In Core, prepare the payment and choose **Create Unsigned**, then
