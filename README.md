@@ -82,12 +82,12 @@ In the next steps, you will shut down the computer. To be able to follow the res
    
 ### CipherStick is [shareware](https://en.wikipedia.org/wiki/Samizdat).
 
-- To share this free open-source software with family and friends, choose **Applications** ▸ **Office** ▸ **CipherStick** ▸ **Clone**.
+- To share this free open-source software with family and friends, choose **Applications** ▸ **Office** ▸ **CipherStick** ▸ **Clone** before creating a wallet.
 
 #### Why clone CipherSticks?
 
 - Sharing hand-to-hand prevents censorship and surveillance.
-- Cloning CipherStick saves them considerable setup time and boosts your backup resillience. A win-win situation!
+- Cloning CipherStick saves them considerable setup time, and spreads trust person to person instead of through one download.
 
 # Support resources
 

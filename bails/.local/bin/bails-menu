@@ -65,20 +65,73 @@ Bitcoin Core will continue to connect to both clearnet and Tor (onion) peers.' -
     fi
 }
 
+# Tails Cloner copies Persistent Storage, so only a stick without saved
+# wallets or KeePassXC databases is offered for cloning. Core's default
+# wallets dir is in RAM; other .dat files, except Core's own, may be
+# wallet backups. If the search fails, assume wallets.
+persistent=${DATA_DIR%/.bitcoin}
+tps=${persistent%/Persistent}
+# True if wallets or keys are saved, or a search fails.
+secrets_saved() {
+    local core found features=() f secrets='' ssh="$tps/openssh-client"
+    core="$DATA_DIR/((signet|testnet[34]|regtest)/)?"
+    core+='(blocks/.*|(anchors|banlist|fee_estimates|mempool|peers)\.dat)'
+    found=$(find "$persistent" "$DOTFILES" -regextype egrep \( -name wallet.dat \
+        -o -name '*.kdbx' -o -name '*.dat' -not -regex "$core" \) -print -quit 2>/dev/null) ||
+        return 0
+    # Other Tails features that hold secrets: GnuPG secret keys, Electrum
+    # wallets, Thunderbird mail, Pidgin (OTR keys), SSH keys of any name
+    # and the admin password hash.
+    for f in "$tps"/{gnupg/private-keys-v1.d,electrum/wallets,thunderbird,pidgin,openssh-client}; do
+        [ ! -e "$f" ] || features+=("$f")
+    done
+    ((${#features[@]} == 0)) || secrets=$(find "${features[@]}" -type f -not -path "$ssh/*.pub" \
+        -not -path "$ssh/known_hosts*" -not -path "$ssh/config" -print -quit 2>/dev/null) ||
+        return 0
+    [ -n "$found$secrets" ] && return
+    # Turning Welcome Screen persistence off keeps its data, so check the
+    # saved hash whatever the feature's state; a dir we can't search counts.
+    f="$tps/greeter-settings"
+    [ -e "$f/tails.password" ] || { [ -d "$f" ] && [ ! -x "$f" ]; }
+}
+action=Clone
+! secrets_saved || action=Backup
+if [ $action = Clone ]; then
+    text="Create a ${synced}$name$node for a friend.
+Everything in Persistent Storage is copied."
+else
+    text="Duplicate your ${synced}$name$node to protect data.
+It holds your wallets or keys: never give it to anyone."
+fi
+
 # Display menu and get user response
 response=$(zenity --question --window-icon="$XDG_DATA_HOME/icons/bails128.png" \
     --icon-name="bails128" --title="$name menu" \
-    --text="Clone - Create a ${synced}$name$node for a friend.
-
-Backup - Duplicate your ${synced}$name$node to protect data.
+    --text="$action - $text
 
 Settings - Updates and configuration." \
-    --extra-button="Clone" --extra-button="Backup" --extra-button="Bitcoin QR" --extra-button="Settings" --extra-button="Help" \
+    --extra-button="$action" --extra-button="Bitcoin QR" --extra-button="Settings" --extra-button="Help" \
     --switch)
 
 # Menu options
 case "$response" in
-"Clone") bails-cloner ;;
+"Clone")
+    # A friend gets the whole Persistent Storage: list what CipherStick
+    # didn't add (own: its dotfiles dirs), so the user can move it off first.
+    extra=$(find "$persistent" -path "$persistent/.bitcoin" -prune -o -type f -printf 'Persistent/%P\n'
+        own='\.bitcoin|\.cache|\.config/(Bitcoin|autostart)|\.local/(bin|include|lib|state'
+        own+='|share/(applications|backgrounds|bails|bitcoin|icons|man|python-codex32|rpcauth))'
+        find "$DOTFILES" -regextype egrep -regex "$DOTFILES/($own)" -prune -o -type f -printf 'Dotfiles: ~/%P\n'
+        # Not listed: Welcome Screen (CryoStick needs it) and Wi-Fi passwords.
+        for f in 'bookmarks:Tor Browser bookmarks' 'tca:Tor bridge' \
+            'apt:Additional Software' 'cups-configuration:Printers'; do
+            [ ! -e "$tps/${f%%:*}" ] || echo "${f#*:}"
+        done)
+    [ -z "$extra" ] || zenity --list --title="Clone $name" --width=480 --height=400 \
+        --text='These are copied too. Move or delete anything your friend must not have first.' \
+        --column=Item --ok-label='Clone anyway' --cancel-label=Cancel <<<"$extra" >/dev/null &&
+        # A wallet may have been saved while the menu was open.
+        if secrets_saved; then bails-menu; else bails-backup; fi ;;
 "Backup") bails-backup ;;
 "Bitcoin QR") bails-qr ;;
 "Settings") response2=$(zenity --window-icon="$XDG_DATA_HOME/icons/bails128.png" --question \
