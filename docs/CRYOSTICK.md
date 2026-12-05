@@ -17,7 +17,7 @@ but it cannot spend.
 1. Set up a CipherStick as usual, but don't create a wallet yet.
 2. After Bitcoin Core installs, CipherStick asks **Make a CryoStick?**
    Choose **Make CryoStick** and back it up to a second USB stick in Tails
-   Cloner. If you chose **Not Now**, open **CipherStick** > **Backup**
+   Cloner. If you chose **Not Now**, open **CipherStick** > **Clone**
    later, before you create a wallet.
 3. Mark the copy and the offline computer, for example with tape, so you
    never mix them up.
