@@ -65,6 +65,18 @@ Bitcoin Core will continue to connect to both clearnet and Tor (onion) peers.' -
     fi
 }
 
+# List the doc sections that ship on the stick and show the one picked.
+guides() {
+    local docs="$XDG_DATA_HOME/bails/docs" pick
+    pick=$(for doc in CRYOSTICK BITCOIN_QR FAQ; do
+        sed -n "s/^## /$doc\n/p" "$docs/$doc.md"
+    done | zenity --list --title=Guides --width=600 --height=500 \
+        --column=Guide --column=Topic --print-column=ALL) && [ -n "$pick" ] || return
+    # Drop Markdown's ** and link targets so the plain text reads cleanly.
+    awk -v h="## ${pick#*|}" '/^## /{p = $0 == h} p' "$docs/${pick%%|*}.md" |
+        sed 's/^## //; s/\*\*//g; s/\[\([^]]*\)\]([^)]*)/\1/g' | zenity --text-info --title="${pick#*|}" --width=640 --height=600
+}
+
 # Display menu and get user response
 response=$(zenity --question --window-icon="$XDG_DATA_HOME/icons/bails128.png" \
     --icon-name="bails128" --title="$name menu" \
@@ -85,20 +97,20 @@ case "$response" in
         --width=480 --icon-name=org.gnome.Settings --title=Settings --text="Configure Bitcoin Core on Tails\n\nWarning: Only install or update software retaining a good reputation." \
         --extra-button="Update Bitcoin Core" --extra-button="Update CipherStick" --extra-button="Network Privacy" \
         --switch) ;;
-"Help") response2=$(zenity --window-icon="$LOCAL/share/icons/bails128.png" --question \
-        --icon-name="help-faq-symbolic" --title="Help Menu" --text="" \
-        --extra-button="Online Help" --extra-button="Donate" --extra-button="Report a Bug" \
+"Help") response2=$(zenity --window-icon="$XDG_DATA_HOME/icons/bails128.png" --question \
+        --icon-name="help-faq-symbolic" --title="Help Menu" \
+        --text="Guides - Backups and test spends (essential), CryoStick, Bitcoin QR and more." \
+        --extra-button="Guides" --extra-button="Donate" --extra-button="Report a Bug" \
         --extra-button="About" --switch) ;;
 "") exit ;;
 esac
 
 case "$response2" in
+    "Guides") guides; bails-menu ;;
     "Donate") xdg-open bitcoin:bc1qtp5zkexpz5etahs3367vmg7yvtvjzyge4yepnl ;;
     "Report a Bug") tor-browser https://github.com/BenWestgate/Bails/issues ;;
     "About") zenity --info --window-icon="$XDG_DATA_HOME/icons/bails128.png" \
         --title="About $name" --icon-name=bails128 --text="$($XDG_DATA_HOME/bails/b --version)\n\nCopyright © 2026 Ben Westgate\n\nPlease contribute if you find $name useful. Visit <a href='https://twitter.com/BenWestgate_'>https://twitter.com/BenWestgate_</a> for further information about the software.\nThe source code is available from <a href='https://github.com/BenWestgate/Bails'>https://github.com/BenWestgate/Bails</a>.\n\nThis is experimental software.\nDistributed under the MIT software license, see the accompanying file COPYING or <a href='https://opensource.org/licenses/MIT'>https://opensource.org/licenses/MIT</a>"; bails-menu ;;
-    "Online Help") xdg-open https://bitcoin-core-on-tails.slack.com/ && \
-        xdg-open https://t.me/bails_support ;;
     "Update Bitcoin Core") kgx --title="Updating Bitcoin Core..." \
         -- install-core ;;
     "Update CipherStick") kgx --title="Updating CipherStick..." \
