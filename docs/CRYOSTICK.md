@@ -80,6 +80,9 @@ addresses, and move transactions for signing. The guide also explains file
 transfer using encrypted removable storage when a webcam is unavailable or a
 QR is too large.
 
+Before a large deposit,
+[test a spend](BITCOIN_QR.md#test-a-spend-before-large-deposits).
+
 ## Practise on signet
 
 Signet coins are free and worthless, so try the whole flow there first.
