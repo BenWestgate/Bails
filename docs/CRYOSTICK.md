@@ -163,14 +163,15 @@ finish.
    own, and click **Upgrade**. See [Upgrading by cloning from another
    Tails](https://tails.net/doc/upgrade/clone/).
 4. Start the CryoStick, plug in the transfer stick, open **Console** and
-   install the updates, then wipe the transfer stick:
+   install the updates:
 
    ```bash
    stop-btc
    tar -xf /media/amnesia/TRANSFER/update.tar \
        -C /live/persistence/TailsData_unlocked/dotfiles
-   rm /media/amnesia/TRANSFER/update.tar
    ```
 
 5. Restart. CryoStick restores its own launcher name and icon when you
    log in.
+6. Update any backup CryoSticks the same way, from step 3. Then delete
+   `update.tar` from the transfer stick.
