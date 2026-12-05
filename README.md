@@ -79,6 +79,15 @@ In the next steps, you will shut down the computer. To be able to follow the res
 1. Follow the instructions on Screen.
 1. You're Done!
    - [Share your feedback, questions and suggestions](https://github.com/BenWestgate/Bails/issues/new) to make CipherStick even better!
+
+### After setup
+
+These guides are also in **CipherStick** ▸ **Help** ▸ **Guides**.
+
+1. [Make a CryoStick](docs/CRYOSTICK.md#make-a-cryostick) to create your wallet and sign offline, and [practise on signet](docs/CRYOSTICK.md#practise-on-signet).
+1. [Back up](docs/FAQ.md#how-do-i-make-a-backup-cipherstick) after the first sync and [keep backups safe](docs/FAQ.md#how-should-i-handle-my-backup-cipherstick).
+1. [Check a receiving address](docs/BITCOIN_QR.md#check-a-receiving-address) and [test a spend](docs/BITCOIN_QR.md#test-a-spend-before-large-deposits) before large deposits.
+1. [Leave it unattended safely](docs/FAQ.md#what-should-i-do-before-leaving-cipherstick-or-cryostick-unattended) and [keep it updated](docs/FAQ.md#how-do-i-update-cipherstick).
    
 ### CipherStick is [shareware](https://en.wikipedia.org/wiki/Samizdat).
 
