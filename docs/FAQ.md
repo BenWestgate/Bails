@@ -162,7 +162,7 @@ Every other app you run adds risk, even inside Tails. CipherStick can't uninstal
 
 Yes. On first install CipherStick offers to download a UTXO snapshot (about 9.5 GB) over Tor, or to load one you already have. The same choice is in **CipherStick > Settings > Load AssumeUTXO Snapshot**. Bitcoin Core rejects any snapshot that doesn't match a hash compiled into the installed release, so the download source doesn't need to be trusted. Core then checks the full history in the background.
 
-CipherStick downloads from the snapshot files hosted by Bitcoin Core maintainer Ava Chow, who adds the snapshot hashes to Bitcoin Core. If the download fails, normal synchronization continues, and choosing the Settings action again resumes it.
+CipherStick downloads from Bitcoin Core maintainer Ava Chow, who adds the snapshot hashes to Bitcoin Core, and falls back to the [bitcoin-snapshots.jaonoctus.dev](https://bitcoin-snapshots.jaonoctus.dev) mirror. An interrupted download resumes when you choose the Settings action again. If both fail, normal synchronization continues.
 
 ## How can I copy the block chain from a Bitcoin node I already have?
 Prefer an AssumeUTXO snapshot (see above) if you only want to start sooner: Bitcoin Core checks it against a hash built into the release, so you do not have to trust where it came from.
