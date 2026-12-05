@@ -139,6 +139,15 @@ retry_on_fail() {
 }
 
 
+install_write_failed() {
+    printf 'Bitcoin Core installation failed: %s\n' "$1" >&2
+    zenity --error --title='Bitcoin Core installation failed' \
+        --text="$1\n\nThe installation stopped without marking this version as installed." \
+        "$ICON"
+    exit 1
+}
+
+
 ###############################################################################
 # Begin execution here
 ###############################################################################
@@ -255,20 +264,27 @@ else
     exit 1
 fi
 printf '\033]2;Installing Bitcoin Core...\a'
-tar -xvf "${file_name::-4}" --strip-components=1 --directory=$LOCAL_DIR
+tar -xvf "${file_name::-4}" --strip-components=1 --directory="$LOCAL_DIR" ||
+    install_write_failed 'Could not extract the verified Bitcoin Core archive.'
 rm -Rvf "$DOWNLOAD_DIR"/{download*,*.tmp,wget-log*}
 until [ -f $XDG_DATA_HOME/bails/b ]; do sleep 1; done # Be sure CipherStick installed
 # Change mime association from electrum to bitcoin core
-sed 's/bitcoin=electrum/bitcoin=bitcoin-qt/g' /usr/share/applications/mimeinfo.cache > "$XDG_DATA_HOME/applications/mimeinfo.cache"
+sed 's/bitcoin=electrum/bitcoin=bitcoin-qt/g' /usr/share/applications/mimeinfo.cache > "$XDG_DATA_HOME/applications/mimeinfo.cache" ||
+    install_write_failed 'Could not persist the Bitcoin URI handler.'
 # Configure data directory
 # Keep the user's bitcoin.conf; the tarball's sample is a first-install default.
 [ -e "$DOTFILES/.bitcoin/bitcoin.conf" ] && rm -v "$LOCAL_DIR/bitcoin.conf"
 rsync -vhb --ignore-missing-args --remove-source-files \
-  "$LOCAL_DIR"/{bitcoin.conf,README.md} $DOTFILES/.bitcoin
-sed -i "s,#datadir=<dir>,datadir=$DATA_DIR," "$DOTFILES/.bitcoin/bitcoin.conf"  # set -datadir for Tails
-sed -i "s,#debuglogfile=<file>,debuglogfile=$HOME/.bitcoin/debug.log," "$DOTFILES/.bitcoin/bitcoin.conf" # set log to tmpfs
-sed -i 's/#server=1/server=1/; s/#proxy=<ip>\[:<port>\]|unix:<path>\[=<network>\]/proxy=127.0.0.1:9050/' "$DOTFILES/.bitcoin/bitcoin.conf" # Tor and RPC on every chain
-link-dotfiles
+  "$LOCAL_DIR"/{bitcoin.conf,README.md} "$DOTFILES/.bitcoin" ||
+    install_write_failed 'Could not persist the Bitcoin Core configuration.'
+if ! {
+    sed -i "s,#datadir=<dir>,datadir=$DATA_DIR," "$DOTFILES/.bitcoin/bitcoin.conf" &&  # set -datadir for Tails
+        sed -i "s,#debuglogfile=<file>,debuglogfile=$HOME/.bitcoin/debug.log," "$DOTFILES/.bitcoin/bitcoin.conf" && # set log to tmpfs
+        sed -i 's/#server=1/server=1/; s/#proxy=<ip>\[:<port>\]|unix:<path>\[=<network>\]/proxy=127.0.0.1:9050/' "$DOTFILES/.bitcoin/bitcoin.conf" # Tor and RPC on every chain
+}; then
+    install_write_failed 'Could not configure Bitcoin Core for Tails.'
+fi
+link-dotfiles || install_write_failed 'Could not refresh the persistent Bitcoin Core links.'
 printf "\033]2;Bitcoin Core %s complete!\a" $action
 
 # Bring chainparams.cpp download to foreground, set assumed chainstate & blockchain size, for prune
@@ -282,11 +298,19 @@ if [ -e $XDG_STATE_HOME/installed ] && [ -n "$OLD_VER" ]; then
     wrapped bitcoin-qt -min -startupnotify=chainstate-preload
 else
     # Move completed verified download to persistent storage
-    rsync -vh --remove-source-files --recursive "$DOWNLOAD_DIR" $XDG_DATA_HOME
-    mkdir -p $DATA_DIR/{wallets,blocks} # TODO: this can be replaced by creating the symlink in panic mode solution
-    ln --symbolic --force -b /media/"$USER" $DATA_DIR/wallets     # links media mount directory to wallets folder for easier loading of watch encrypted or external media wallets
-    ln --symbolic --force -b {"$HOME"/.bitcoin,$DATA_DIR}/debug.log # symlinks to tmpfs debug.log
-    ln --symbolic --force -b $DOTFILES/.bitcoin/{README.md,bitcoin.conf} $DATA_DIR # symlinks to dotfiles/.bitcoin
+    if [ "$DOWNLOAD_DIR" != "$XDG_DATA_HOME/bitcoin" ]; then
+        rsync -vh --remove-source-files --recursive "$DOWNLOAD_DIR" "$XDG_DATA_HOME" ||
+            install_write_failed 'Could not persist the verified Bitcoin Core download.'
+    fi
+    mkdir -p "$DATA_DIR"/{wallets,blocks} ||
+        install_write_failed 'Could not create the Bitcoin Core data directories.'
+    if ! {
+        ln --symbolic --force -b /media/"$USER" "$DATA_DIR/wallets" &&
+            ln --symbolic --force -b {"$HOME"/.bitcoin,"$DATA_DIR"}/debug.log &&
+            ln --symbolic --force -b "$DOTFILES/.bitcoin"/{README.md,bitcoin.conf} "$DATA_DIR"
+    }; then
+        install_write_failed 'Could not create the Bitcoin Core persistent links.'
+    fi
     # Calculate space available for block file storage
     # Leave 10 GB, or the chainstate's size plus 1 GB for compaction, free
     reserve=$((assumed_chain_state_size + 1 > 10 ? assumed_chain_state_size + 1 : 10))
@@ -295,7 +319,8 @@ else
     # Disable pruning if USB stick is large enough
     prune_MiB=$((space > assumed_blockchain_size ? 0 : prune_GB * 10 ** 9 / 1024 ** 2))
     # Prune in bitcoin.conf, so wrapped can raise it and a GUI choice outranks it
-    sed -i "s/#prune=<n>/prune=$prune_MiB/" "$DOTFILES/.bitcoin/bitcoin.conf"
+    sed -i "s/#prune=<n>/prune=$prune_MiB/" "$DOTFILES/.bitcoin/bitcoin.conf" ||
+        install_write_failed 'Could not configure Bitcoin Core pruning.'
     # Update $PATH environment variable to include new user bin
     # shellcheck source=/dev/null
     . "$HOME"/.profile
@@ -331,4 +356,5 @@ Bitcoin Core will download and store a copy of the Bitcoin block chain. $storage
 Bitcoin Core has begun to download and process the full Bitcoin block chain ($assumed_blockchain_size GB) starting with the earliest transactions in 2009 when Bitcoin initially launched.\n
 This initial synchronisation is very demanding, and may expose hardware problems with your computer that had previously gone unnoticed. Each time you run Bitcoin Core, it will continue downloading where it left off.$prune_explanation" "$ICON"
 fi
-touch $XDG_STATE_HOME/installed
+touch "$XDG_STATE_HOME/installed" ||
+    install_write_failed 'Could not record the completed Bitcoin Core installation.'
