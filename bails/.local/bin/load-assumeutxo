@@ -30,19 +30,25 @@ if [ -d "$DATA_DIR/chainstate_snapshot" ]; then
     exit 0
 fi
 
-if [ "${1:-}" = "--offer" ]; then
-    zenity --question --title='Use an AssumeUTXO snapshot?' \
-        --text='Bitcoin Core can become usable sooner by loading a compatible UTXO snapshot while full validation continues in the background.\n\nThere is no canonical snapshot download source. Only continue if you already have a snapshot from another node or trusted handoff.' \
-        --ok-label='Choose Snapshot' --cancel-label='Use Normal Sync' || exit 0
-    shift
-fi
+# Newest mainnet snapshot in Core's chainparams, hosted by Ava Chow, who
+# adds the hashes to Core. Core rejects any file not matching them.
+readonly SNAPSHOT=utxo-965000.dat SNAPSHOT_BYTES=9468312119
+readonly MIRRORS=(https://achow101.com/files/utxo-snapshots)
 
 snapshot="${1:-}"
 if [ -z "$snapshot" ]; then
-    snapshot="$(zenity --file-selection --title='Choose Bitcoin Core UTXO snapshot')" || exit 0
+    choice="$(zenity --question --title='Start Bitcoin Core sooner?' --width=480 \
+        --text="Bitcoin Core can be usable in hours instead of days by loading a UTXO snapshot, while it checks the full history in the background.\n\nCipherStick can download it over Tor ($((SNAPSHOT_BYTES / 10 ** 9)) GB). Bitcoin Core rejects any snapshot that does not match the one built into it." \
+        --ok-label='Download' --extra-button='Choose File' --cancel-label='Use Normal Sync')" ||
+        [ "$choice" = 'Choose File' ] || exit 0
+    if [ -n "$choice" ]; then
+        snapshot="$(zenity --file-selection --title='Choose Bitcoin Core UTXO snapshot')" || exit 0
+    else
+        download=1 snapshot="$DATA_DIR/$SNAPSHOT"
+    fi
 fi
 
-if [ ! -f "$snapshot" ]; then
+if [ -z "${download:-}" ] && [ ! -f "$snapshot" ]; then
     zenity --error --title='Snapshot not found' --text="The selected file does not exist:\n$snapshot"
     exit 1
 fi
@@ -56,6 +62,10 @@ if ! chain_info="$(bitcoin-cli -rpcwait -rpcwaittimeout=30 getblockchaininfo 2>/
 fi
 
 snapshot_bytes="$(stat -c %s -- "$snapshot" 2>/dev/null)" || snapshot_bytes=
+file_bytes=0 # A download must fit the rest of the file until Core loads it
+if [ -n "${download:-}" ]; then
+    file_bytes=$((SNAPSHOT_BYTES - snapshot_bytes)) snapshot_bytes=$SNAPSHOT_BYTES
+fi
 available_bytes="$(df -B1 --output=avail "$DATA_DIR" 2>/dev/null | tail -1 | tr -d '[:space:]')" || available_bytes=
 if [[ ! "$snapshot_bytes" =~ ^[0-9]+$ || ! "$available_bytes" =~ ^[0-9]+$ ]]; then
     zenity --error --title='Unable to check free space' \
@@ -110,12 +120,12 @@ chainstate_bytes=$((snapshot_bytes * 3 / 2))
 current_bytes="$(du -s -B1 "$DATA_DIR/chainstate" 2>/dev/null | cut -f1)"
 [[ "$current_bytes" =~ ^[0-9]+$ ]] || current_bytes=0
 growth_bytes=$((chainstate_bytes > current_bytes ? chainstate_bytes - current_bytes : 0))
-required_bytes=$((chainstate_bytes + growth_bytes + future_block_growth + 2000000000))
+required_bytes=$((chainstate_bytes + growth_bytes + future_block_growth + file_bytes + 2000000000))
 # A pruned node can make room by keeping fewer blocks. Core reads a prune
 # target only at startup, so restart it with a lower -prune, which outranks
 # settings.json for this run. Later starts get wrapped's prune refit.
 # 550 MiB is Core's minimum.
-fit_mib=$(((available_bytes + chain_bytes - chainstate_bytes - growth_bytes - 2000000000) / 1048576))
+fit_mib=$(((available_bytes + chain_bytes - chainstate_bytes - growth_bytes - file_bytes - 2000000000) / 1048576))
 old_prune=$((block_limit_bytes / 1048576))
 if ((available_bytes < required_bytes && future_block_growth && fit_mib >= 550 &&
     fit_mib < old_prune)) && grep -q '"pruned"[[:space:]]*:[[:space:]]*true' <<<"$chain_info"; then
@@ -135,6 +145,17 @@ elif ((available_bytes < required_bytes)); then
     zenity --error --title='More Persistent Storage required' \
         --text="AssumeUTXO needs room for two chainstates and up to ${future_growth_gb} GB of additional block data. Free at least ${missing_gb} GB more, or continue with normal synchronization."
     exit 1
+fi
+
+if [ -n "${download:-}" ]; then
+    printf '\033]2;Downloading the UTXO snapshot...\a'
+    for mirror in "${MIRRORS[@]}"; do
+        wget --continue --tries=5 --directory-prefix="$DATA_DIR" "$mirror/$SNAPSHOT" && break
+    done
+    if (($(stat -c %s -- "$snapshot" 2>/dev/null || echo 0) != SNAPSHOT_BYTES)); then
+        zenity --error --title='Snapshot download failed' --text='The download did not finish. Normal synchronization continues.\n\nChoose Load AssumeUTXO Snapshot in Settings to resume it.'
+        exit 1
+    fi
 fi
 
 zenity --info --title='Bitcoin Core will verify the snapshot' \
@@ -160,7 +181,7 @@ if ((loaded)); then
     printf '%s\n' "$load_output"
     zenity --info --title='AssumeUTXO loaded' \
         --text='The snapshot chainstate is active. Bitcoin Core will sync it toward the tip while validating the historical chain in the background.'
-    if zenity --question --title='Delete snapshot file?' \
+    if [ -n "${download:-}" ] || zenity --question --title='Delete snapshot file?' \
         --text='Bitcoin Core no longer needs the imported snapshot file after loadtxoutset succeeds. Delete the source file to reclaim its storage space?' \
         --ok-label='Delete Snapshot' --cancel-label='Keep Snapshot'; then
         rm -f -- "$snapshot" || zenity --error --title='Snapshot not deleted' \
@@ -172,6 +193,7 @@ elif grep -q 'must appear in the headers chain' <<<"$load_output"; then
         --text='The snapshot base header was not available after 10 minutes. Leave Bitcoin Core running so header synchronization can continue, then try the snapshot again.'
     exit 1
 else
+    [ -n "${download:-}" ] && rm -f -- "$snapshot"
     zenity --error --title='AssumeUTXO rejected' --no-markup \
         --text="Bitcoin Core did not load the snapshot. Normal initial block download will continue.
 
