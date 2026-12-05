@@ -133,7 +133,7 @@ No. Codex32 shares can be entered in any order until the recovery threshold is r
 6. Random write speed should be over 10 MB/s if you have 8 GB of RAM or less or a USB stick capacity that is only 2x or 4x your RAM. Sequential read speed helps for rescanning wallets but not IBD.
 7. Avoid restarting Tails and using lots of bandwidth on other devices until it completes.
 
-NOTE: New versions of CipherStick will sync in minutes instead of hours or days thanks to a beta feature called [AssumeUTXO](https://bitcoinops.org/en/topics/assumeutxo/). For extra high value transactions you should wait for the background initial block download to sync.
+NOTE: CipherStick does not use [AssumeUTXO](https://bitcoinops.org/en/topics/assumeutxo/) yet, so the first sync still takes hours to weeks. Support is planned in [#92](https://github.com/BenWestgate/Bails/issues/92).
 
 ## How reliable is my USB stick?
 For reliability, it SHOULD be a new USB stick, not a heavily used one, and it SHOULD be kept cool in use and in storage. Having more RAM on the PC and capacity on the USB stick, ideally 16+ GB RAM and 16x more USB stick capacity than RAM helps reduce wear. As well as shutting down the node less often. Further, some "Industrial" SD cards have better temperature and data loss resistance in storage than fast/large consumer USB sticks, these could be better for infrequently updated backups.
