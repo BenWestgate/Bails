@@ -67,7 +67,10 @@ fi
 snapshot_bytes="$(stat -c %s -- "$snapshot" 2>/dev/null)" || snapshot_bytes=
 file_bytes=0 # A download must fit the rest of the file until Core loads it
 if [ -n "${download:-}" ]; then
-    file_bytes=$((SNAPSHOT_BYTES - snapshot_bytes)) snapshot_bytes=$SNAPSHOT_BYTES
+    # Any mirror's partial file already counts as used space
+    partial=$(du -cb "$DATA_DIR"/utxo-*.dat 2>/dev/null | tail -1 | cut -f1)
+    file_bytes=$((SNAPSHOT_BYTES > partial ? SNAPSHOT_BYTES - partial : 0))
+    snapshot_bytes=$SNAPSHOT_BYTES
 fi
 available_bytes="$(df -B1 --output=avail "$DATA_DIR" 2>/dev/null | tail -1 | tr -d '[:space:]')" || available_bytes=
 if [[ ! "$snapshot_bytes" =~ ^[0-9]+$ || ! "$available_bytes" =~ ^[0-9]+$ ]]; then
