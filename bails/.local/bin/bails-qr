@@ -6,11 +6,26 @@ umask 077
 # Drop GTK warnings so they don't bury our error messages.
 dialog() { zenity --title='Bitcoin QR' --no-markup "$@" 2>/dev/null; }
 fail() { printf '%s\n' "$*" >&2; exit 1; }
-for command in zenity zbarcam python3-qr bitcoin-cli python3 xdg-open timeout; do
+for command in zenity zbarcam python3-qr bitcoin-cli wrapped python3 xdg-open timeout; do
     command -v "$command" >/dev/null || { dialog --error --text="Missing $command"; exit 1; }
 done
 directory=$(mktemp -d /tmp/bitcoin-qr.XXXXXXXX) || exit 1
 trap 'rm -rf -- "$directory"' EXIT
+core_up() { { bitcoin-cli -signet getblockcount || bitcoin-cli getblockcount; } >/dev/null 2>&1; }
+# Start Core like its launcher if it is not running, and wait for it so a
+# slow start is not mistaken for a bad paste or scan.
+if ! core_up; then
+    pgrep -x 'bitcoin-qt|bitcoind' >/dev/null ||
+        wrapped bitcoin-qt -conf=/live/persistence/TailsData_unlocked/dotfiles/.bitcoin/bitcoin.conf \
+            -datadir=/live/persistence/TailsData_unlocked/Persistent/.bitcoin -startupnotify=chainstate-preload &
+    # After a minute, stop waiting if no Core process is left.
+    seconds=0
+    until core_up; do
+        ((seconds++ < 60)) || pgrep -x 'bitcoin-qt|bitcoind' >/dev/null || exit 1
+        echo; sleep 1
+    done | dialog --progress --pulsate --auto-close --text='Waiting for Bitcoin Core to start...'
+    core_up || { dialog --error --text='Bitcoin Core is not ready. Open Bitcoin Core, wait for its window, then try again.'; exit 1; }
+fi
 # Prefer signet for practice even while mainnet continues synchronizing.
 chain=main
 bitcoin-cli -signet getblockcount >/dev/null 2>&1 && chain=signet
