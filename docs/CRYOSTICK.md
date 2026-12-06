@@ -74,7 +74,7 @@ pattern has changed, someone may have opened it.
 
 ## Move the watch-only wallet to your CipherStick
 
-With Bitcoin Core open, choose **CipherStick** > **Bitcoin QR**.
+Choose **CipherStick** > **Bitcoin QR**. It starts Bitcoin Core if needed and waits for it.
 See [Bitcoin QR](BITCOIN_QR.md) to transfer a watch-only wallet, check receiving
 addresses, and move transactions for signing. The guide also explains file
 transfer using encrypted removable storage when a webcam is unavailable or a
