@@ -11,6 +11,14 @@ for command in zenity zbarcam python3-qr bitcoin-cli python3 xdg-open timeout; d
 done
 directory=$(mktemp -d /tmp/bitcoin-qr.XXXXXXXX) || exit 1
 trap 'rm -rf -- "$directory"' EXIT
+core_up() { { bitcoin-cli -signet getblockcount || bitcoin-cli getblockcount; } >/dev/null 2>&1; }
+# Start Core if needed; wait while it starts, or a minute for it to appear.
+if ! core_up; then
+    pgrep -x 'bitcoin-qt|bitcoind' >/dev/null || gtk-launch bitcoin-qt
+    until core_up; do pgrep -x 'bitcoin-qt|bitcoind' >/dev/null || ((s++ < 60)) || exit; echo; sleep 1; done |
+        dialog --progress --pulsate --auto-close --text='Waiting for Bitcoin Core to start...'
+    core_up || { dialog --error --text='Bitcoin Core is not ready. Open it, then try again.'; exit 1; }
+fi
 # Prefer signet for practice even while mainnet continues synchronizing.
 chain=main
 bitcoin-cli -signet getblockcount >/dev/null 2>&1 && chain=signet
