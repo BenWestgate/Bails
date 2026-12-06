@@ -52,6 +52,18 @@ else
     fi
 fi &>/dev/null &
 
+# Once synced, nudge until each funded wallet has sent once: proves it can spend.
+{
+    until sync_complete; do sleep 60; pgrep -x bitcoin-qt >/dev/null || exit; done
+    bitcoin-cli listwallets | python3 -c 'import json,sys; print(*json.load(sys.stdin), sep="\n")' |
+        while IFS= read -r wallet; do
+            bitcoin-cli -rpcwallet="$wallet" listtransactions '*' 1000 | python3 -c 'import json,sys
+c = {t["category"] for t in json.load(sys.stdin)}
+sys.exit("receive" not in c or "send" in c)' &&
+                zenity --notification --text="Wallet $wallet has never sent. Before a large deposit, test a spend signed by your CryoStick."
+        done
+} &>/dev/null &
+
 # Low MemFree only means the page cache is full. Warn when wrapped sizes a
 # sync's dbcache, 75% of (RAM - 2 GiB), below Core's assumed chainstate size,
 # about where IBD gains from a larger dbcache level off (bitcoin/bitcoin#28358).
