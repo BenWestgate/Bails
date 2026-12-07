@@ -1,6 +1,6 @@
 # Bitcoin QR
 
-With Bitcoin Core open, choose **CipherStick** > **Bitcoin QR**.
+Choose **CipherStick** > **Bitcoin QR**. It starts Bitcoin Core if needed and waits for it.
 Keep QR images open until scanned. Close the camera window to cancel;
 scanning also stops after three minutes.
 
