@@ -65,16 +65,13 @@ Bitcoin Core will continue to connect to both clearnet and Tor (onion) peers.' -
     fi
 }
 
-# List the doc sections that ship on the stick and show the one picked.
+# Open a guide that ships on the stick; works offline too.
 guides() {
-    local docs="$XDG_DATA_HOME/bails/docs" pick
-    pick=$(for doc in CRYOSTICK BITCOIN_QR FAQ; do
-        sed -n "s/^## /$doc\n/p" "$docs/$doc.md"
-    done | zenity --list --title=Guides --width=600 --height=500 \
-        --column=Guide --column=Topic --print-column=ALL) && [ -n "$pick" ] || return
-    # Drop Markdown's ** and link targets so the plain text reads cleanly.
-    awk -v h="## ${pick#*|}" '/^## /{p = $0 == h} p' "$docs/${pick%%|*}.md" |
-        sed 's/^## //; s/\*\*//g; s/\[\([^]]*\)\]([^)]*)/\1/g' | zenity --text-info --title="${pick#*|}" --width=640 --height=600
+    local pick
+    pick=$(zenity --list --title=Guides --column=File --column=Guide --hide-column=1 \
+        CRYOSTICK.md 'CryoStick: offline signing' BITCOIN_QR.md 'Bitcoin QR' \
+        FAQ.md 'Questions and answers') && [ -n "$pick" ] &&
+        xdg-open "$XDG_DATA_HOME/bails/docs/$pick"
 }
 
 # Display menu and get user response
