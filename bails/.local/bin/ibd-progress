@@ -37,10 +37,16 @@ export ICON="--window-icon=$LOCAL_DIR/share/icons/bails128.png"
 # check for environment variables
 [ "$LOCATIONS" ] || LOCATIONS=2
 
-# Done once backups are offsite; a CryoStick never syncs.
-for done in ibd_distributed cryostick; do
-    [ -e "$LOCAL_DIR/state/$done" ] && exit 0
-done
+# A CryoStick never syncs. Backups confirmed offsite in the last 6 months
+# are done; older ones fade unpowered (JEDEC: 1 year at 30 C), so refresh.
+[ -e "$LOCAL_DIR/state/cryostick" ] && exit 0
+distributed="$LOCAL_DIR/state/ibd_distributed"
+[ -n "$(find "$distributed" -mtime -182 2>/dev/null)" ] && exit 0
+if [ -e "$distributed" ]; then
+    zenity --info --title='Refresh your backups' --width=480 $ICON \
+        --text="Your backups are 6 months old. USB sticks lose data when left unpowered, so bring each backup home and back up over it again.\n\nAlso check your codex32 cards are still where you left them and readable." &&
+        rm -f "$LOCAL_DIR/state/ibd_backedup" "$distributed" || exit 0
+fi
 
 [ "$LOCATIONS" ] || LOCATIONS=2
 
