@@ -116,10 +116,6 @@ Once you are synced, nearly any computer will be fast enough to stay caught up a
 
 # During Setup
 
-## What’s the deal with the "Do you trust this individual?"
-
-In short, if you know who they are, know their GPG fingerprint belongs to them and believe they could have reviewed the Bitcoin Core source code and built it, then you can trust their signature. If you don't trust anyone on the list, ask someone trustworthy who they would trust. Or go back and click "Skip" to let the CipherStick developers choose whose signatures to trust.
-
 ## Does it matter what order I enter shares when restoring?
 No. Codex32 shares can be entered in any order until the recovery threshold is reached. The removed legacy CipherStick wallet flow is no longer the supported restoration interface.
 
@@ -151,7 +147,7 @@ If you shutdown Bitcoin Core safely, waiting for it to exit before shutting down
 If you shutdown Tails without exiting Bitcoin Core safely, or by yanking the USB stick out, it is possible to corrupt the blockchain database and lose your progress. Only remove the USB to shutdown Tails in an emergency.
 
 ## How do I update CipherStick?
-Click **Applications > Favorites > CipherStick > Settings > Update CipherStick**. Make sure you still Trust this repository and it has retained a good reputation before doing so.
+Click **Applications > Favorites > CipherStick > Settings > Update CipherStick**. Only update while Bitcoin Core, codex32 and CipherStick keep a good reputation. If one of them has lost your trust since you set up, keep the version you have.
 
 ## Can I browse the web on my CipherStick?
 Treat CipherStick as a single-purpose Bitcoin computer. Use Tor Browser only for what directly comes before a bitcoin transaction, such as opening an invoice or a CipherStick bug report, and avoid it entirely when the wallet holds large amounts. Don't download files or type terminal commands you don't understand.
