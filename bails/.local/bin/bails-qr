@@ -69,8 +69,13 @@ sys.exit(len(rescan) < len(errors))' < "$directory/results" > "$directory/notes"
     while IFS= read -r label; do
         rpc -rpcwallet="$name" -named setlabel address="$(json 'print(d[0])' <<< "$label")" label="$(json 'print(d[1])' <<< "$label")"
     done < "$directory/labels"
-    [ -s "$directory/notes" ] || { dialog --info --text="Imported $name. Select it in Bitcoin Core."; return; }
-    dialog --warning --text="Imported $name. Select it in Bitcoin Core. Core said: $(cat "$directory/notes")"
+    local first='Before your first deposit, scan the receiving address on your CryoStick to check it is yours, deposit a little, and test a spend.'
+    [ -s "$directory/notes" ] || { dialog --info --text="Imported $name. Select it in Bitcoin Core.
+
+$first"; return; }
+    dialog --warning --text="Imported $name. Select it in Bitcoin Core. Core said: $(cat "$directory/notes")
+
+$first"
 }
 check_address() {
     address=$(python3 -I -c 'import re, sys; s=sys.stdin.read(); assert re.fullmatch(r"[A-Za-z0-9:?=&%._+-]+", s); print(s)' < "$directory/data")
