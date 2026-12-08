@@ -41,6 +41,11 @@ export ICON="--window-icon=$LOCAL_DIR/share/icons/bails128.png"
 for done in ibd_distributed cryostick; do
     [ -e "$LOCAL_DIR/state/$done" ] && exit 0
 done
+# Remind only when online: an offline boot may still become a CryoStick, and
+# cryostick writes its marker only after its prompts.
+# shellcheck source=/dev/null
+. /usr/local/lib/tails-shell-library/tails-greeter.sh || exit 1
+tails_network_enabled || exit 0
 
 [ "$LOCATIONS" ] || LOCATIONS=2
 
