@@ -72,16 +72,5 @@ git -C "$SOURCE_DIR" fetch --depth=1 origin "$REVISION_REF"
 git -C "$SOURCE_DIR" checkout --detach --force "$REVISION"
 git -C "$SOURCE_DIR" clean -ffdx
 
-actual_revision="$(git -C "$SOURCE_DIR" rev-parse HEAD)"
-[ "$actual_revision" = "$REVISION" ] || {
-    echo "python-codex32 revision verification failed." >&2
-    exit 1
-}
-
-source_tree_clean || {
-    echo "python-codex32 source-tree verification failed." >&2
-    exit 1
-}
-
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$SOURCE_DIR/src" \
     python3 -P -c 'import codex32; import codex32_gui'

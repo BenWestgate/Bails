@@ -41,92 +41,41 @@ readonly XDG_DATA_HOME="$LOCAL_DIR/share"
 readonly BITCOIN_CORE_DOMAIN="https://bitcoincore.org"
 readonly BITCOIN_CHAINPARAMS_URL="https://raw.githubusercontent.com/bitcoin/bitcoin/master/src/kernel/chainparams.cpp"
 readonly GUIX_SIGS_REPO_URL="https://github.com/bitcoin-core/guix.sigs"
-# Builders trusted on first install. Keys come from guix.sigs/builder-keys.
+# Builders whose signatures count. Their keys are imported from
+# guix.sigs/builder-keys only when the fingerprint matches.
 readonly TRUSTED_BUILDERS=(
     9EDAFF80E080659604F4A76B2EBB056FD847F8A7 # Emzy
     152812300785C96444D3334D17565732E08E5E41 # achow101
     0AD83877C1F0CD1EE9BD660AD7CC770B81FD22A8 # benthecarman
     71A3B16735405025D447E8F274810B012346C9A6 # laanwj
     133EAC179436F14A5CF1B794860FEB804E669320 # sipa
+    E777299FC265DD04793070EB944D35F9AC3DB76A # fanquake
+    F4FC70F07310028424EFC20A8E4256593F177720 # guggero
+    D1DBF2C4B96F2DEBF4C16654410108112E7EA81F # hebasto
+    67AA5B46E7AF78053167FE343B8F814A784218F8 # willcl-ark
 )
 
 
-# Count distinct valid signatures made by release builders.
+# Count distinct valid signatures made by trusted builders.
 count_good_signatures() {
-    local approved_file
-    approved_file="$(mktemp)"
-    awk -F: '$1 == "fpr" { print $10 }' "$DOWNLOAD_DIR/builder-keys" | sort -u >"$approved_file"
-
     # GnuPG returns a nonzero status when any signature cannot be checked, for
     # example while some builder keys are still missing, so ignore it and read
     # the status stream. Each signature's verdict precedes its VALIDSIG, which
     # is also emitted for expired signatures and revoked or expired keys, so
     # count a signature only when its own verdict was GOODSIG.
     gpg --status-fd 1 --verify SHA256SUMS.asc SHA256SUMS 2>/dev/null |
-        awk -v approved_file="$approved_file" '
-         FILENAME == approved_file { approved[$1] = 1; next }
+        awk -v trusted="${TRUSTED_BUILDERS[*]}" '
+         BEGIN { split(trusted, t, " "); for (i in t) approved[t[i]] = 1 }
          $2 ~ /^(GOODSIG|EXPSIG|EXPKEYSIG|REVKEYSIG|BADSIG|ERRSIG)$/ {
              good = $2 == "GOODSIG"
          }
          $2 == "VALIDSIG" {
-             signer = approved[$NF] ? $NF : $3
-             if (good && approved[signer] && !seen[signer]++) {
+             if (good && approved[$NF] && !seen[$NF]++) {
                  count++
              }
              good = 0
          }
-         END { print count + 0 }' "$approved_file" -
-    rm -f "$approved_file"
-}
-
-
-# Look for good signatures
-# Parameter 1 = Good Signatures required
-check_sigs() {
-    temp_file="$(mktemp)"
-    trap 'rm -rf -- "$temp_file"' EXIT
-    type=warning
-    # Search each signer once; subkeys also emit fpr records.
-    keys="$(awk -F: '$1 == "pub" { p = 1 } $1 == "fpr" && p { print $10; p = 0 }' \
-        "$DOWNLOAD_DIR/builder-keys" | sort -u | shuf)"
-    for key in $keys; do
-        search_key
-        (( good_sig < $1 )) || { type=info; break; }
-    done
-    zenity --$type --title="$good_sig of $1 good signatures found" --text="$(gpg --verify SHA256SUMS.asc SHA256SUMS 2>&1 | grep 'Good signature' | cut -c6-)" --no-markup --width=200 --no-wrap "$ICON" --timeout=10
-    (( good_sig >= $1 ))
-}
-
-
-# Search and display key info
-# Parameter 1 = (optional) fall back keyserver
-search_key() {
-    echo ''>"$temp_file"
-    # shellcheck disable=SC2086
-    { gpg --search-keys $1 "$key" >"$temp_file"; } & gpg_pid=$!
-    [ -n "$1" ] || echo -e "\nSearching $key on openpgp.org keyserver..."
-    until grep 'key' "$temp_file" >/dev/null; do
-        sleep 1; printf '.'
-        ps -p $gpg_pid &>/dev/null || break
-    done
-    pkill gpg &>/dev/null
-    if grep '@' "$temp_file" >/dev/null; then 
-        sed -i 's/(1)/   /' "$temp_file"
-        # shellcheck disable=SC2086
-        if zenity --question --title='Do you trust this individual?' --no-markup --no-wrap \
-        --text="$(<$temp_file)" "$ICON" --icon-name=auth-fingerprint; then
-            # shellcheck disable=SC2086
-            gpg $1 --recv-key "$key"
-        else
-            gpg --batch --yes --delete-keys "$key" &>/dev/null
-        fi
-    elif [ -n "$1" ]; then
-        echo "$key not found."
-    else
-        echo "Searching $key on fallback keyserver.ubuntu.com keyserver..."
-        search_key '--keyserver keyserver.ubuntu.com'
-    fi
-    good_sig=$(count_good_signatures)
+         END { print count + 0 }'
 }
 
 
@@ -174,32 +123,30 @@ retry_on_fail wget --continue --directory-prefix="bitcoin-core-$VER" \
 retry_on_fail wget --continue --directory-prefix="bitcoin-core-$VER" \
     "$release_url/bitcoin-$VER-x86_64-linux-gnu.tar.gz" & get_core=$!
 printf '\033]2;Getting Bitcoin Core builder keys...\a'
-if cd guix.sigs 2>/dev/null; then
-    retry_on_fail git pull -v # Update guix.sigs
+if [ -d guix.sigs ]; then
+    retry_on_fail git -C guix.sigs pull -v # Update guix.sigs
 else
     retry_on_fail git clone $GUIX_SIGS_REPO_URL --depth=1
 fi 
 
 for dir in guix.sigs/*/; do [ "${dir#*/}" == "$VER/" ] && break; rm -rf "$dir"; done
-for name in guix.sigs/"$VER"/*; do
-    gpg --batch --with-colons --show-keys "${name/"$VER"/builder-keys}.gpg"
-done > builder-keys
 if OLD_VER=$(bitcoind --version 2>/dev/null); then # Refresh keys if updating
     action=update
     printf '\033]2;Updating all keys from keyserver...\a'
     gpg --refresh-keys
-else # First install: import pinned builders' keys from guix.sigs.
+else
     action=installation
-    for name in guix.sigs/"$VER"/*; do
-        key="${name/"$VER"/builder-keys}.gpg"
-        # Accept a key file only if it holds one key with a pinned fingerprint.
-        fpr=$(gpg --batch --with-colons --show-keys "$key" | awk -F: '
-            $1 == "pub" { n++; p = 1 } $1 == "fpr" && p { f = $10; p = 0 }
-            END { if (n == 1) print f }')
-        [[ -n "$fpr" && " ${TRUSTED_BUILDERS[*]} " == *" $fpr "* ]] &&
-            gpg --import "$key"
-    done
 fi
+# Import trusted builders' keys from guix.sigs.
+for name in guix.sigs/"$VER"/*; do
+    key="${name/"$VER"/builder-keys}.gpg"
+    # Accept a key file only if it holds one key with a pinned fingerprint.
+    fpr=$(gpg --batch --with-colons --show-keys "$key" | awk -F: '
+        $1 == "pub" { n++; p = 1 } $1 == "fpr" && p { f = $10; p = 0 }
+        END { if (n == 1) print f }')
+    [[ -n "$fpr" && " ${TRUSTED_BUILDERS[*]} " == *" $fpr "* ]] &&
+        gpg --import "$key"
+done
 # Download chain parameters in background to size prune
 retry_on_fail wget --continue -O chainparams.cpp $BITCOIN_CHAINPARAMS_URL & get_size=$!
 
@@ -222,34 +169,13 @@ if [ ! -f SHA256SUMS ]; then
     exit 1
 fi
 
-export BINVERIFY_MIN_GOOD_SIGS=${BINVERIFY_MIN_GOOD_SIGS:-3}
-who_trusts="the CipherStick maintainers"
-while true; do
-    printf '\033]2;Verify checksum signatures...\a'
-    good_sig=$(count_good_signatures)
-    # TODO: When my PR is merged to bitcoin-core, lets update this file to use it entirely for the download process, using wget only to fetch the latest version number.
-    if ((good_sig >= BINVERIFY_MIN_GOOD_SIGS)); then
-        zenity --question --title='Further download verification' --no-wrap \
-            --text="Your Bitcoin Core $VER download has been successfully verified by $good_sig signatures
-from individuals trusted by $who_trusts.
-
-Further verification is optional and takes around 5 to 10 minutes.
-
-More verification gives additional assurance that the download is authentic
-and has not been tampered with." \
-            --cancel-label='Continue Setup' --default-cancel --ok-label='More Verification' \
-            "$ICON" --icon-name=security-high
-        verified=$?
-        ((verified)) && break
-        ((BINVERIFY_MIN_GOOD_SIGS++))
-    else
-        zenity --warning --title='Verify Bitcoin Core download' --text='Download verification is required.\n\nPerforming the verification steps ensures that you have not downloaded an unexpected or tampered version of Bitcoin, which may result in loss of funds.' --ok-label='Verify Now' --width=480 "$ICON" --icon-name=security-high
-        verified=0
-    fi
-    [[ "$who_trusts" == "you" ]] || zenity --info --title="Choose trustworthy individuals" --text="Bitcoin releases are signed by a number of individuals, each with a unique public key. You decide which of these public keys you trust.\n\nTo validate your download's signatures, choose a few individuals who you find trustworthy." --width=480 "$ICON" --icon-name=security-high
-    who_trusts="you"
-    check_sigs "$BINVERIFY_MIN_GOOD_SIGS" || BINVERIFY_MIN_GOOD_SIGS=3
-done
+printf '\033]2;Verify checksum signatures...\a'
+good_sig=$(count_good_signatures)
+if ((good_sig < ${BINVERIFY_MIN_GOOD_SIGS:-3})); then
+    zenity --error --title='Bitcoin Core download not verified' --width=480 "$ICON" \
+        --text="Bitcoin Core $VER has $good_sig of the ${BINVERIFY_MIN_GOOD_SIGS:-3} signatures CipherStick requires from trusted builders.\n\nThis can happen soon after a release. Try again in a few days."
+    exit 1
+fi
 
 printf '\033]2;Downloading Bitcoin Core...\a'
 # Bring Bitcoin Core download to foreground to display progress and wait for it
