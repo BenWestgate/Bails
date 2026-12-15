@@ -61,7 +61,7 @@ if ((LOCATIONS > 2)); then plurtt=are; else plurtt=is; fi
 [ -e $LOCAL_DIR/state/ibd_backedup ] || if bitcoin-cli getblockchaininfo 2>/dev/null |
     grep -E '"initialblockdownload"[[:space:]]*:[[:space:]]*false' >/dev/null; then
     zenity --notification --text="Time to backup CipherStick."
-    until zenity --warning --title='Backup is Mandatory' --text="It is mandatory to create at least $((LOCATIONS-1)) backup CipherStick$plur.\n\nYou must backup now to save your Bitcoin blockchain data and wallets.\n\nYou will need:\n\n\t• $((LOCATIONS-1)) USB stick$plur of at least 32 GB. Unused devices are more reliable.\n\t• We recommend making your backup CipherStick$plur look different than your current CipherStick.\n\t• $((LOCATIONS-1)) cool, safe, discrete, off-site location$plur.\n\nWarning: If you fail to create an offsite backup\nand something happens to this CipherStick, you will have to redo the entire initial block download and you will <b>LOSE ALL BITCOINS DEPOSITED</b> to new wallets\!\n\nClick OK to begin backup." --width=480 $ICON; do
+    until zenity --warning --title='Backup is Mandatory' --text="It is mandatory to create at least $((LOCATIONS-1)) backup CipherStick$plur.\n\nYou must backup now to save your Bitcoin blockchain data and wallets.\n\nYou will need:\n\n\t• $((LOCATIONS-1)) USB stick$plur of at least 32 GB. Unused devices are more reliable.\n\t• We recommend making your backup CipherStick$plur look different than your current CipherStick.\n\t• $((LOCATIONS-1)) cool, safe, discreet, off-site location$plur.\n\nWarning: If you fail to create an offsite backup\nand something happens to this CipherStick, you will have to redo the entire initial block download and you will <b>LOSE ALL BITCOINS DEPOSITED</b> to new wallets\!\n\nClick OK to begin backup." --width=480 $ICON; do
         sleep $((++zz))
         zenity --notification --text="You must make a backup to continue using CipherStick safely"
     done
@@ -87,7 +87,7 @@ fi
 # creates a file to avoid backing up again if postponed due to not distributing backups yet.
 done; touch $LOCAL_DIR/state/ibd_backedup; }
 
-[ -e $LOCAL_DIR/state/ibd_backedup ] && zenity --info --title="Backup CipherStick$plur created" --text="Test your backup CipherStick$plur: start each one before storing it in a cool, safe, discrete location. After your backup CipherStick$plur $plurtt geographically distributed, CipherStick is safe to be used with significant funds." $ICON --timeout=15
+[ -e $LOCAL_DIR/state/ibd_backedup ] && zenity --info --title="Backup CipherStick$plur created" --text="Test your backup CipherStick$plur: start each one before storing it in a cool, safe, discreet location. After your backup CipherStick$plur $plurtt geographically distributed, CipherStick is safe to be used with significant funds." $ICON --timeout=15
 
 # Instruct User to distribute their backups offsite
 if [ -e $LOCAL_DIR/state/ibd_backedup ]; then
