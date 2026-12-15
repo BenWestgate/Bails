@@ -124,14 +124,13 @@ In short, if you know who they are, know their GPG fingerprint belongs to them a
 No. Codex32 shares can be entered in any order until the recovery threshold is reached. The removed legacy CipherStick wallet flow is no longer the supported restoration interface.
 
 ## How do I make this go faster?
-1. Check that your internet bandwidth is not slow. You can't sync faster than you can download and the blockchain is around 600 GB.
+1. Check that your internet bandwidth is not slow. You can't sync faster than you can download and the blockchain is over 700 GB.
 2. Check that your USB stick has a sequential write speed > your internet speed. It might be on the box or you can look for benchmarks.
 3. If it's neither of those, check if you had bad luck and connected through an unusually slow onion circuit and disconnect that peer.
 ![image](https://github.com/BenWestgate/Bails/assets/73506583/7d89fbdb-64f6-4d25-93c7-26a900488c5e)
 4. USB stick random read speed should be over 10 MB/s (Check [USB Benchmark](http://usb.benchmark.com) 4k random read rankings) if your PC has 8GB of RAM or less.
-5. USB capacity should be at least 8 times your system's RAM to make full use of your memory
-6. Random write speed should be over 10 MB/s if you have 8 GB of RAM or less or a USB stick capacity that is only 2x or 4x your RAM. Sequential read speed helps for rescanning wallets but not IBD.
-7. Avoid restarting Tails and using lots of bandwidth on other devices until it completes.
+5. Random write speed should be over 10 MB/s if you have 8 GB of RAM or less or a USB stick capacity that is only 2x or 4x your RAM. Sequential read speed helps for rescanning wallets but not IBD.
+6. Avoid restarting Tails and using lots of bandwidth on other devices until it completes.
 
 NOTE: New versions of CipherStick will sync in minutes instead of hours or days thanks to a beta feature called [AssumeUTXO](https://bitcoinops.org/en/topics/assumeutxo/). For extra high value transactions you should wait for the background initial block download to sync.
 
