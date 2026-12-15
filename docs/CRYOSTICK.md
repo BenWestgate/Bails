@@ -146,6 +146,12 @@ On a CryoStick, **Settings** > **Update CryoStick** shows these steps.
 You need a spare USB stick named `TRANSFER`. Keep it with you until you
 finish.
 
+Before you start, make a backup CryoStick if you don't have one: on the
+CryoStick, choose **Apps** > **Tails** > **Tails Cloner**, select
+**Clone the current Persistent Storage** and clone to a new stick. The
+backup stays on the old version, so if the update stops you signing,
+use the backup.
+
 1. On the CipherStick, use **Update CipherStick** and **Update Bitcoin
    Core**, then open **codex32** once so it installs its update.
 2. Plug in the transfer stick, open **Console** and copy the updates:
@@ -173,5 +179,6 @@ finish.
 
 5. Restart. CryoStick restores its own launcher name and icon when you
    log in.
-6. Update any backup CryoSticks the same way, from step 3. Then delete
-   `update.tar` from the transfer stick.
+6. Once the updated CryoStick has signed a transaction, update the
+   backup the same way, from step 3. Then delete `update.tar` from the
+   transfer stick.
