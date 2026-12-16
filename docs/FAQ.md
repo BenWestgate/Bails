@@ -129,7 +129,7 @@ No. Codex32 shares can be entered in any order until the recovery threshold is r
 3. If it's neither of those, check if you had bad luck and connected through an unusually slow onion circuit and disconnect that peer.
 ![image](https://github.com/BenWestgate/Bails/assets/73506583/7d89fbdb-64f6-4d25-93c7-26a900488c5e)
 4. USB stick random read speed should be over 10 MB/s (Check [USB Benchmark](http://usb.benchmark.com) 4k random read rankings) if your PC has 8GB of RAM or less.
-5. Random write speed should be over 10 MB/s if you have 8 GB of RAM or less. With a very fast connection and lots of RAM, sequential write speed can become the limit, especially early in IBD when the chainstate is small and most scripts aren't verified. Sequential read speed helps for rescanning wallets but not IBD.
+5. Random write speed should be over 10 MB/s if you have 8 GB of RAM or less. Sequential read speed helps for rescanning wallets but not IBD.
 6. Avoid restarting Tails and using lots of bandwidth on other devices until it completes.
 
 NOTE: New versions of CipherStick will sync in minutes instead of hours or days thanks to a beta feature called [AssumeUTXO](https://bitcoinops.org/en/topics/assumeutxo/). For extra high value transactions you should wait for the background initial block download to sync.
