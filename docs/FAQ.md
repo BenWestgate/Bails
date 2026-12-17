@@ -135,7 +135,7 @@ No. Codex32 shares can be entered in any order until the recovery threshold is r
 NOTE: New versions of CipherStick will sync in minutes instead of hours or days thanks to a beta feature called [AssumeUTXO](https://bitcoinops.org/en/topics/assumeutxo/). For extra high value transactions you should wait for the background initial block download to sync.
 
 ## How reliable is my USB stick?
-For reliability, it SHOULD be a new USB stick, not a heavily used one, and it SHOULD be kept cool in use and in storage. Having more RAM on the PC and capacity on the USB stick, ideally 16+ GB RAM and 16x more USB stick capacity than RAM helps reduce wear. As well as shutting down the node less often. Further, some "Industrial" SD cards have better temperature and data loss resistance in storage than fast/large consumer USB sticks, these could be better for infrequently updated backups.
+For reliability, it SHOULD be a new USB stick, not a heavily used one, and it SHOULD be kept cool in use and in storage. More RAM on the PC and a larger USB stick reduce wear: a larger stick prunes less often during the initial sync, and each prune writes the cached chainstate to the stick. Shutting down the node less often also helps. Further, some "Industrial" SD cards have better temperature and data loss resistance in storage than fast/large consumer USB sticks, these could be better for infrequently updated backups.
 
 # After Setup
 
