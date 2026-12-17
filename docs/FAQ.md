@@ -116,10 +116,6 @@ Once you are synced, nearly any computer will be fast enough to stay caught up a
 
 # During Setup
 
-## What’s the deal with the "Do you trust this individual?"
-
-In short, if you know who they are, know their GPG fingerprint belongs to them and believe they could have reviewed the Bitcoin Core source code and built it, then you can trust their signature. If you don't trust anyone on the list, ask someone trustworthy who they would trust. Or go back and click "Skip" to let the CipherStick developers choose whose signatures to trust.
-
 ## Does it matter what order I enter shares when restoring?
 No. Codex32 shares can be entered in any order until the recovery threshold is reached. The removed legacy CipherStick wallet flow is no longer the supported restoration interface.
 
@@ -150,10 +146,13 @@ If you shutdown Bitcoin Core safely, waiting for it to exit before shutting down
 If you shutdown Tails without exiting Bitcoin Core safely, or by yanking the USB stick out, it is possible to corrupt the blockchain database and lose your progress. Only remove the USB to shutdown Tails in an emergency.
 
 ## How do I update CipherStick?
-Click **Applications > Favorites > CipherStick > Settings > Update CipherStick**. Make sure you still Trust this repository and it has retained a good reputation before doing so.
+Click **Applications > Favorites > CipherStick > Settings > Update CipherStick**. Update each project only while it keeps a good reputation. If one loses your trust, keep the version of it you have and keep updating the others. CipherStick updates also move its pinned codex32 version, so hold CipherStick updates if codex32 loses your trust.
+
+## How do I choose which Bitcoin Core builders to trust?
+On first install, CipherStick imports the keys of the builders its maintainers chose and requires 3 of them to have signed the release. Updates count every Bitcoin Core builder key in your GnuPG keyring instead, so you can change the list with **Kleopatra**, which Tails includes. To trust a builder, check their full fingerprint against a source you trust and import their key. To stop trusting one, delete their key. Keys of people who are not Bitcoin Core builders never count.
 
 ## Can I browse the web on my CipherStick?
-Treat CipherStick as a single-purpose Bitcoin computer. Use Tor Browser only for what directly comes before a bitcoin transaction, such as opening an invoice or a CipherStick bug report, and avoid it entirely when the wallet holds large amounts. Don't download files or type terminal commands you don't understand.
+Treat CipherStick as a single-purpose Bitcoin computer. Use Tor Browser only for what directly comes before a bitcoin transaction, such as opening an invoice, an exchange's deposit page or a CipherStick bug report. A payment address read here is less likely to be swapped than one read on your everyday computer, and Tails confines Tor Browser so an exploit in it can't read your wallet files. Don't download files or type terminal commands you don't understand.
 
 Every other app you run adds risk, even inside Tails. CipherStick can't uninstall the apps that come with Tails, so the safest habit is simply not to open them.
 
