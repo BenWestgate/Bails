@@ -84,7 +84,7 @@ MicroSD memory cards with at least double the typical USB stick's IOPS performan
 - [Silicon Power Superior microSD](https://amzn.to/3OHoBZZ)
 
 1 TB of storage is needed to not prune the block chain. This allows your node to fully support the network serving all historical blocks, but it doesn't personally help you unless you have a 10 year old wallet to restore.
-8 GB laptops are known to sync on budget 64 GB USB sticks in under 4 days if that helps you choose. While 4 GB Laptops are able to sync in 4 days on SSD-like USB sticks. Once you are synced, every USB stick and computer will perform well.
+With AssumeUTXO, a 64 GB stick syncs in a few hours: in one test over Tor the snapshot downloaded in about 2.5 hours and the node was fully synced about 5.5 hours after setup. A 32 GB stick also tries AssumeUTXO, with only about 1 GB left for blocks; if it doesn't fit, it syncs from 2009, which 8 GB laptops are known to do in under 4 days. Once you are synced, every USB stick and computer will perform well.
 
 ## I don't have a computer, what type should I get?
 
@@ -92,7 +92,7 @@ In addition to [Tails' recommendations](https://tails.net/doc/about/requirements
 
 1. **New computers may be better if paranoid.** There are more opportunities in the supply chain to compromise a used, renewed, open-box or refurbished computer. But these options are reasonably safe if the seller does not know you intend to use the computer for Bitcoin. Paying with cash is another step to prevent linking your identity to the computer.
 
-2. **Avoid computers with 4 GB of RAM or less**, they will force your USB stick to work much harder, wearing it out prematurely. On 4GB RAM, without one of the "SSD-like" drives above, the initial synchronization could take weeks instead of days. 8 GB RAM is better and 16 GB RAM is best. With 16 GB RAM computers *most* USB sticks can complete initial sync in hours, rather than days with 8 GB RAM.
+2. **Avoid computers with 4 GB of RAM or less**, they will force your USB stick to work much harder, wearing it out prematurely. On 4GB RAM, without one of the "SSD-like" drives above, the background check of the full history runs much slower. 8 GB RAM is better and 16 GB RAM is best.
 
 3. **Choose Windows, MacOS or Linux.** While Chromebooks may work, most have 4 GB of RAM and there are [extra steps](https://www.reddit.com/r/tails/comments/pd56ha/cheap_chromebook_for_tails_setup_guide/) to make them run Tails. It's easier to start Tails from MacOS and Linux and easiest from Windows.
 
@@ -132,7 +132,7 @@ No. Codex32 shares can be entered in any order until the recovery threshold is r
 5. Random write speed should be over 10 MB/s if you have 8 GB of RAM or less. Sequential read speed helps for rescanning wallets but not IBD.
 6. Avoid restarting Tails and using lots of bandwidth on other devices until it completes.
 
-NOTE: CipherStick can be usable in hours instead of days thanks to a feature called [AssumeUTXO](https://bitcoinops.org/en/topics/assumeutxo/). For extra high value transactions you should wait for the background initial block download to sync.
+NOTE: CipherStick syncs in a few hours instead of days thanks to a feature called [AssumeUTXO](https://bitcoinops.org/en/topics/assumeutxo/). For extra high value transactions you should wait for the background initial block download to sync.
 
 ## How reliable is my USB stick?
 For reliability, it SHOULD be a new USB stick, not a heavily used one, and it SHOULD be kept cool in use and in storage. More RAM on the PC and a larger USB stick reduce wear: a larger stick prunes less often during the initial sync, and each prune writes the cached chainstate to the stick. Shutting down the node less often also helps. Further, some "Industrial" SD cards have better temperature and data loss resistance in storage than fast/large consumer USB sticks, these could be better for infrequently updated backups.
@@ -159,7 +159,7 @@ Every other app you run adds risk, even inside Tails. CipherStick can't uninstal
 
 ## Can I use AssumeUTXO to start Bitcoin Core sooner?
 
-Yes. On first install CipherStick offers to download a UTXO snapshot (about 9.5 GB) over Tor, or to load one you already have. The same choice is in **CipherStick > Settings > Load AssumeUTXO Snapshot**. Bitcoin Core rejects any snapshot that doesn't match a hash compiled into the installed release, so the download source doesn't need to be trusted. Core then checks the full history in the background. This needs room for the snapshot and two copies of the chainstate, so it works on 64 GB sticks but not on 32 GB ones, which sync normally.
+Yes, by default. On first install, if the stick has room, CipherStick downloads a UTXO snapshot (about 9.5 GB) over Tor and loads it; Cancel keeps normal sync. **CipherStick > Settings > Load AssumeUTXO Snapshot** downloads one later or loads one you already have. Bitcoin Core rejects any snapshot that doesn't match a hash compiled into the installed release, so the download source doesn't need to be trusted. Core then checks the full history in the background. This needs room for two copies of the chainstate (about 11 GB each) while Core checks the history, so 64 GB sticks are recommended. 32 GB sticks try it with very little room to spare; if it doesn't fit, they sync normally.
 
 CipherStick downloads from Bitcoin Core maintainer Ava Chow, who adds the snapshot hashes to Bitcoin Core, and falls back to the [bitcoin-snapshots.jaonoctus.dev](https://bitcoin-snapshots.jaonoctus.dev) mirror. An interrupted download resumes when you choose the Settings action again. If both fail, normal synchronization continues.
 

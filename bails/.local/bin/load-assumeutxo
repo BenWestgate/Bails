@@ -39,6 +39,8 @@ readonly MIRRORS=('32 9468312119 https://achow101.com/files/utxo-snapshots/utxo-
 readonly SNAPSHOT=${MIRRORS[0]##*/} SNAPSHOT_BYTES=9468312119 # The largest
 
 snapshot="${1:-}"
+# install-core starts the download on a fresh install with room for it
+[ "$snapshot" = --download ] && download=1 snapshot="$DATA_DIR/$SNAPSHOT"
 if [ -z "$snapshot" ]; then
     choice="$(zenity --question --title='Start Bitcoin Core sooner?' --width=480 \
         --text="Bitcoin Core can be usable in hours instead of days by loading a UTXO snapshot, while it checks the full history in the background.\n\nCipherStick can download it over Tor ($((SNAPSHOT_BYTES / 10 ** 9)) GB). Bitcoin Core rejects any snapshot that does not match the one built into it." \
@@ -63,17 +65,19 @@ if ! info=$(bitcoin-cli -rpcwait -rpcwaittimeout=30 getblockchaininfo); then
 fi
 
 # Room for a download and a second chainstate. Pruned blocks stay within
-# the prune target, which Core splits between the two chainstates.
+# the prune target, which Core splits between the two chainstates. Each
+# chainstate at the snapshot height is about 1.2x the file, and the file is
+# deleted once loaded, so the peak is the larger of the two plus a chainstate.
 sizes=/live/persistence/TailsData_unlocked/dotfiles/.local/state/core-assumed-sizes
-# Installs older than install-core's sizes file count the real sizes
 used=$(du -sb "$DATA_DIR/chainstate" | cut -f1)
-chainstate=$((($(sed -n 's/^chain_state_gb=//p' "$sizes" 2>/dev/null) + 0) * 10 ** 9))
+chainstate=$((SNAPSHOT_BYTES * 6 / 5))
+((used > chainstate)) && chainstate=$used
 file=0 # Counts a whole download, even if part of it is already here
 [ -n "${download:-}" ] && file=$SNAPSHOT_BYTES
 # Unpruned, blocks also keep growing to the whole chain
 grep -q '"pruned": false' <<<"$info" && blocks=$((($(sed -n 's/^blockchain_gb=//p' "$sizes" 2>/dev/null) + 0) * 10 ** 9 -
     $(grep -oPm1 '"size_on_disk": \K[0-9]+' <<<"$info")))
-short=$((file + (${blocks:-0} > 0 ? blocks : 0) + 2 * (chainstate > used ? chainstate : used) - used -
+short=$(((file > chainstate ? file : chainstate) + chainstate + (${blocks:-0} > 0 ? blocks : 0) - used -
     $(df -B1 --output=avail "$DATA_DIR" | tail -1)))
 if ((short > 0)); then
     zenity --error --title='More Persistent Storage required' --width=480 \
@@ -126,6 +130,7 @@ if [ -n "${download:-}" ]; then
         snapshot=
     done
     if [ -z "$snapshot" ]; then
+        rm -f -- "$DATA_DIR"/utxo-*.dat* # So wrapped stops reserving room for it
         zenity --error --width=480 --title='Snapshot download failed' --text='No mirror could be downloaded from. Normal synchronization continues.'
         exit 1
     fi
