@@ -1,6 +1,6 @@
 # Legacy CipherStick Wallet Recovery
 
-The custom `bails-wallet` application and bundled Codex32 implementation are no longer part of the supported CipherStick runtime. Existing users should preserve recovery material and standard Bitcoin Core wallet data before updating or changing media.
+The custom `bails-wallet` application and bundled codex32 implementation are no longer part of the supported CipherStick runtime. Existing users should preserve recovery material and standard Bitcoin Core wallet data before updating or changing media.
 
 ## Do not destroy existing state
 
@@ -8,10 +8,10 @@ Before changing an existing CipherStick:
 
 1. shut Bitcoin Core down cleanly;
 2. keep the original CipherStick USB unchanged until recovery has been tested;
-3. preserve every Codex32 share and any passphrase needed to reach its threshold;
+3. preserve every codex32 share and any passphrase needed to reach its threshold;
 4. make a separate backup of any Bitcoin Core wallet directory you intend to keep.
 
-Updating removes the old wallet scripts; it does not touch Bitcoin Core wallet data or Codex32 shares.
+Updating removes the old wallet scripts; it does not touch Bitcoin Core wallet data or codex32 shares.
 
 ## Existing Bitcoin Core wallets
 
