@@ -146,7 +146,7 @@ If you shutdown Bitcoin Core safely, waiting for it to exit before shutting down
 If you shutdown Tails without exiting Bitcoin Core safely, or by yanking the USB stick out, it is possible to corrupt the blockchain database and lose your progress. Only remove the USB to shutdown Tails in an emergency.
 
 ## How do I update CipherStick?
-Click **Applications > Favorites > CipherStick > Settings > Update CipherStick**. Update each project only while it keeps a good reputation. If one loses your trust, keep the version of it you have and keep updating the others. CipherStick updates also move its pinned codex32 version, so hold CipherStick updates if codex32 loses your trust.
+Click **Applications > Favorites > CipherStick > Settings > Update CipherStick**. Update each project only while it keeps a good reputation. If one loses your trust, keep the version of it you have and keep updating the others.
 
 ## How do I choose which Bitcoin Core builders to trust?
 On first install, CipherStick imports the keys of the builders its maintainers chose and requires 3 of them to have signed the release. Updates count every Bitcoin Core builder key in your GnuPG keyring instead, so you can change the list with **Kleopatra**, which Tails includes. To trust a builder, check their full fingerprint against a source you trust and import their key. To stop trusting one, delete their key. Keys of people who are not Bitcoin Core builders never count.
