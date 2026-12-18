@@ -170,16 +170,17 @@ use the backup.
    Tails](https://tails.net/doc/upgrade/clone/).
 4. Start the CryoStick, plug in the transfer stick, open **Console** and
    install the updates. `rsync --delete` also removes files the new
-   version dropped:
+   version dropped. If `tar` reports an error, nothing is changed:
+   copy the archive again from step 2.
 
    ```bash
    stop-btc
    mkdir -p /tmp/update
-   tar -xf /media/amnesia/TRANSFER/update.tar -C /tmp/update
-   cd /live/persistence/TailsData_unlocked/dotfiles
-   rsync -ac --delete --exclude=/state --exclude=/share/bitcoin \
-       /tmp/update/.local/ .local/
-   rsync -ac --delete /tmp/update/.config/autostart/ .config/autostart/
+   tar -xf /media/amnesia/TRANSFER/update.tar -C /tmp/update &&
+       cd /live/persistence/TailsData_unlocked/dotfiles &&
+       rsync -ac --delete --exclude=/state --exclude=/share/bitcoin \
+           /tmp/update/.local/ .local/ &&
+       rsync -ac --delete /tmp/update/.config/autostart/ .config/autostart/
    ```
 
 5. Restart. CryoStick restores its own launcher name and icon when you
