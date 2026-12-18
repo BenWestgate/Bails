@@ -127,3 +127,41 @@ If you forget to close the wallet, Bitcoin Core shows
 "Skipping -wallet path that doesn't exist" at its next start. Click
 **OK**: codex32 can't reach Bitcoin Core until you do. To stop the
 message, create a wallet with the same name again and close it.
+
+## Keep no wallet on either stick
+
+Normally your CipherStick keeps a watch-only wallet. Anyone who unlocks it,
+for example by forcing you to, sees your balance and may assume you hold
+the keys. You can instead keep no wallet on either stick and rebuild both
+from your codex32 backup each time you spend.
+
+Most people should keep the watch-only wallet. Choose this only if that
+threat outweighs the costs:
+
+- **No balance between sessions.** You can't watch for payments or see
+  your balance without your codex32 shares.
+- **More handling of your shares.** Every spend or balance check means
+  fetching and entering them, with more chances to lose or expose them.
+- **A full block chain.** A pruned CipherStick only finds coins received
+  in the days of blocks it keeps (setup said how many). Older coins don't
+  appear, and Bitcoin QR shows Core's "Rescan failed" message. Use a stick
+  large enough to keep every block.
+- **Slow rescans.** Finding your coins can take hours each time.
+- **No labels or history notes.** They are lost at every shutdown.
+- **Limited protection.** Bitcoin Core and codex32 on your sticks still show
+  that you use bitcoin, and an attacker can still demand your shares.
+
+To spend:
+
+1. On the CryoStick,
+   [keep the signing wallet in memory only](#keep-the-signing-wallet-in-memory-only)
+   and fill it from your codex32 backup.
+2. [Move the watch-only wallet](BITCOIN_QR.md#set-up-a-watch-only-wallet)
+   to the CipherStick, naming it with `/tmp/`, for example `/tmp/watch`.
+3. Wait until Bitcoin QR says the wallet is imported, then
+   [move a transaction for signing](BITCOIN_QR.md#move-a-transaction-for-signing)
+   and broadcast it.
+4. Shut down both sticks. Nothing about the wallet remains.
+
+To receive, follow steps 1 to 3 and take a new address from the
+CipherStick's **Receive** tab, after checking it on the CryoStick.
