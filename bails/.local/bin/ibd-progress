@@ -40,13 +40,39 @@ export ICON="--window-icon=$LOCAL_DIR/share/icons/bails128.png"
 # A CryoStick never syncs. Backups confirmed offsite in the last 6 months
 # are done; older ones fade unpowered (JEDEC: 1 year at 30 C), so refresh.
 [ -e "$LOCAL_DIR/state/cryostick" ] && exit 0
-# Wallets or keys saved since the last backup aren't on it: back up again.
-# secrets-saved is the same rule the menu uses to offer Backup over Clone.
+# Back up again when a wallet or key is new since the last backup, or weekly
+# if loaded wallets got transactions, labels or handed-out addresses, which a
+# rescan can't recover (managing-wallets.md 1.5). secrets-saved is the same
+# rule the menu uses to offer Backup over Clone.
 known="$LOCAL_DIR/state/ibd_secrets"
+meta="$LOCAL_DIR/state/ibd_meta"
+wallet_meta() {  # "<hash> <name>" per loaded wallet; fails if an RPC fails
+    local w ws
+    ws=$(bitcoin-cli listwallets) || return
+    python3 -c 'import json,sys; [print(w, end="\0") for w in sorted(json.load(sys.stdin))]' <<< "$ws" |
+        while IFS= read -r -d '' w; do
+            i=$(bitcoin-cli -rpcwallet="$w" getwalletinfo) &&
+                r=$(bitcoin-cli -rpcwallet="$w" listreceivedbyaddress 0 true) || exit
+            # transactions, handed-out addresses and their labels
+            h=$({ grep '"txcount"' <<< "$i"; grep -E '"(address|label)"' <<< "$r"; } | sha256sum)
+            echo "${h%% *} $w"
+        done
+}
 now="$("$BIN_DIR"/secrets-saved)"
-[ -e "$LOCAL_DIR/state/ibd_backedup" ] && [ ! -e "$known" ] && printf '%s\n' "$now" > "$known"
-[ -e "$known" ] && [ -n "$now" ] && grep -qvxFf "$known" <<< "$now" &&
-    rm -f "$LOCAL_DIR/state/ibd_backedup" "$LOCAL_DIR/state/ibd_distributed"
+# No inventory yet on a backed-up stick (older version): its secrets may be
+# newer than the backup, so back up once more.
+if [ -n "$now" ] && [ -e "$LOCAL_DIR/state/ibd_backedup" ] &&
+    { [ ! -e "$known" ] || grep -qvxFf "$known" <<< "$now"; }; then
+    why='Wallets or keys were saved since your last backup. '
+elif [ -n "$now" ] && [ -n "$(find "$known" -mtime +6 2>/dev/null)" ]; then
+    until m=$(wallet_meta); do sleep 600; done  # wait for Core to start
+    # A loaded wallet that changed, or that was closed at the last backup
+    # (unknown coverage), counts. Closing one doesn't.
+    if [ -n "$m" ] && grep -qvxFf <(cat "$meta" 2>/dev/null) <<< "$m"; then
+        why='Your wallets have new transactions, labels or addresses. '
+    fi
+fi
+[ -n "$why" ] && rm -f "$LOCAL_DIR/state/ibd_backedup" "$LOCAL_DIR/state/ibd_distributed"
 distributed="$LOCAL_DIR/state/ibd_distributed"
 [ -n "$(find "$distributed" -mtime -182 2>/dev/null)" ] && exit 0
 if [ -e "$distributed" ]; then
@@ -72,7 +98,9 @@ if ((LOCATIONS > 2)); then plurtt=are; else plurtt=is; fi
     # handed out, so count them too.
     loss=''
     "$BIN_DIR"/secrets-saved >/dev/null && loss=", and lose the wallets and keys saved on it: <b>ALL BITCOINS</b> in wallets you can't restore from codex32 cards, and the labels, history and handed-out addresses of every wallet, so you could reuse an address"
-    until zenity --warning --title='Backup is Mandatory' --text="It is mandatory to create at least $((LOCATIONS-1)) backup CipherStick$plur.\n\nYou must backup now to save your Bitcoin blockchain data and wallets.\n\nYou will need:\n\n\t• $((LOCATIONS-1)) USB stick$plur of at least 32 GB. Unused devices are more reliable.\n\t• We recommend making your backup CipherStick$plur look different than your current CipherStick.\n\t• $((LOCATIONS-1)) cool, safe, discreet, off-site location$plur.\n\nWarning: If you fail to create an offsite backup and something happens to this CipherStick, you will have to redo the entire initial block download$loss.\n\nClick OK to begin backup." --width=480 $ICON; do
+    need="You will need:\n\n\t• $((LOCATIONS-1)) USB stick$plur of at least 32 GB. Unused devices are more reliable.\n\t• We recommend making your backup CipherStick$plur look different than your current CipherStick.\n\t• $((LOCATIONS-1)) cool, safe, discreet, off-site location$plur."
+    [ -e "$known" ] && need="${why}Bring your backup CipherStick$plur home and back up over $( ((LOCATIONS > 2)) && echo them || echo it)."
+    until zenity --warning --title='Backup is Mandatory' --text="It is mandatory to create at least $((LOCATIONS-1)) backup CipherStick$plur.\n\nYou must backup now to save your Bitcoin blockchain data and wallets.\n\n$need\n\nWarning: If you fail to create an offsite backup and something happens to this CipherStick, you will have to redo the entire initial block download$loss.\n\nClick OK to begin backup." --width=480 $ICON; do
         sleep $((++zz))
         zenity --notification --text="You must make a backup to continue using CipherStick safely"
     done
@@ -82,7 +110,7 @@ else
 fi
 
 # Create backup Tails USBs
-[ -e $LOCAL_DIR/state/ibd_backedup ] || { now="$("$BIN_DIR"/secrets-saved)"; for ((i=1; i<LOCATIONS; i++)); do
+[ -e $LOCAL_DIR/state/ibd_backedup ] || { now="$("$BIN_DIR"/secrets-saved)"; m=$(wallet_meta) || m=""; for ((i=1; i<LOCATIONS; i++)); do
     zenity --notification --text="Create backup CipherStick $i of $((LOCATIONS-1))."
     if [ "$PASS" ]; then
         until echo "$PASS" | $LOCAL_DIR/bin/bails-backup Create -; do
@@ -96,7 +124,7 @@ fi
         done
     fi
 # creates a file to avoid backing up again if postponed due to not distributing backups yet.
-done; touch $LOCAL_DIR/state/ibd_backedup; printf '%s\n' "$now" > "$known"; }
+done; touch $LOCAL_DIR/state/ibd_backedup; sed '/^$/d' <<< "$now" > "$known"; sed '/^$/d' <<< "$m" > "$meta"; }
 
 [ -e $LOCAL_DIR/state/ibd_backedup ] && zenity --info --title="Backup CipherStick$plur created" --text="Test your backup CipherStick$plur: start each one before storing it in a cool, safe, discreet location. After your backup CipherStick$plur $plurtt geographically distributed, CipherStick is safe to be used with significant funds." $ICON --timeout=15
 
