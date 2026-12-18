@@ -55,9 +55,12 @@ CryoStick also checks at every login that the **Welcome Screen** Persistent
 Storage feature is enabled. If it is not, CryoStick opens Persistent Storage
 and waits until you enable it, so Offline Mode is saved for future starts.
 
-If Linux exposes a physical network interface while Offline Mode is active,
-CryoStick warns you to shut down and disable or remove the hardware, while still
-allowing you to continue the current session if you choose.
+If the computer has a built-in network controller or exposes a network
+interface, CryoStick warns you to shut down and turn off WiFi and Ethernet in
+the BIOS or remove the hardware, while still allowing you to continue the
+current session if you choose. Offline Mode hides network hardware from Tails
+but does not switch it off. USB network adapters are only seen once loaded,
+so unplug them yourself.
 
 If physical surveillance is a concern, we recommend using a laptop on
 battery power when handling recovery secrets or signing offline.
