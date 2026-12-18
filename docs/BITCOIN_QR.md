@@ -10,6 +10,8 @@ scanning also stops after three minutes.
    loaded signing wallet.
 
 2. On the CipherStick, choose **Scan QR** and enter a new wallet name.
+   A name starting with `/tmp/` is forgotten at shutdown; see
+   [Keep no wallet on either stick](CRYOSTICK.md#keep-no-wallet-on-either-stick).
 
 3. Select the imported wallet in Core. Find addresses and labels under
    **Window** > **Receiving addresses**.
