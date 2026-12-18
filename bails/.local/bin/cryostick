@@ -31,11 +31,14 @@
 DOTFILES=/live/persistence/TailsData_unlocked/dotfiles
 CRYOSTICK="$DOTFILES/.local/state/cryostick"
 
-# True if Linux exposes a physical network interface. Tails creates internal
-# virtual Ethernet interfaces even in Offline Mode, so ignore interfaces under
-# /sys/devices/virtual/net.
+# True if this computer has network hardware. Offline Mode keeps Tails'
+# network driver blocklist, so also check PCI network controllers (class
+# 0x02, built-in WiFi and Ethernet), which appear without a driver. USB
+# adapters only show once loaded. Tails creates internal virtual Ethernet
+# interfaces even in Offline Mode, so ignore /sys/devices/virtual/net.
 physical_network_found() {
     local dev path
+    grep -qs '^0x02' /sys/bus/pci/devices/*/class && return 0
     for dev in /sys/class/net/*; do
         [ "${dev##*/}" = lo ] && continue
         path=$(readlink -f "$dev") || return 0
@@ -105,15 +108,15 @@ warn_physical_network() {
     local warning_status=0 warning_text
 
     if [ "$make_cryostick" = 1 ]; then
-        warning_text='This computer exposes a physical network interface.
+        warning_text='This computer has network hardware.
 
-For a CryoStick, disable or remove the network hardware and start Tails with Offline Mode.
+For a CryoStick, turn off WiFi and Ethernet in the BIOS or UEFI settings, or remove the WiFi card and unplug network cables. Offline Mode alone only keeps Tails from using them.
 
 Choose Shut Down to fix this now, or Continue Anyway to make this USB stick a CryoStick.'
     else
-        warning_text='This computer exposes a physical network interface.
+        warning_text='This computer has network hardware.
 
-For a CryoStick, disable or remove the network hardware and start Tails with Offline Mode.
+For a CryoStick, turn off WiFi and Ethernet in the BIOS or UEFI settings, or remove the WiFi card and unplug network cables. Offline Mode alone only keeps Tails from using them.
 
 Choose Shut Down to fix this now, or Continue Anyway to use this CryoStick.'
     fi
