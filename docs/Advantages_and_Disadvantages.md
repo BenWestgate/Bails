@@ -32,7 +32,7 @@ CipherStick is a script that installs Bitcoin Core on Tails. The legacy in-tree 
 
 1. **Fast Setup**: CipherStick can be completed by non-technologists with minimal effort in under an hour.
 
-1. **Planned Safe Cloning**: CipherStick's guided Clone action is unfinished. A copy for another person must exclude Persistent Storage containing wallet secrets; Tails Cloner copies Persistent Storage only when that option is selected.
+1. **Planned Safe Cloning**: CipherStick's guided Clone action is unfinished. A copy for another person must exclude Persistent Storage containing wallet secrets.
 
 1. **Planned Backup USBs**: CipherStick's guided Backup action is unfinished. A private backup may include Persistent Storage, but should not be shared as a wallet-free clone.
 
