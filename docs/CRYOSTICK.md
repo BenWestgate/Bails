@@ -152,8 +152,10 @@ CryoStick, choose **Apps** > **Tails** > **Tails Cloner**, select
 backup stays on the old version, so if the update stops you signing,
 use the backup.
 
-1. On the CipherStick, use **Update CipherStick** and **Update Bitcoin
-   Core**, then open **codex32** once so it installs its update.
+1. On the CipherStick, install any Tails upgrade it offers, so the
+   CryoStick gets the latest Tails in step 3. Then use **Update
+   CipherStick** and **Update Bitcoin Core**, and open **codex32** once
+   so it installs its update.
 2. Plug in the transfer stick, open **Console** and copy the updates:
 
    ```bash
