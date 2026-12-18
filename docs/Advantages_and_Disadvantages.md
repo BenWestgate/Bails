@@ -32,9 +32,9 @@ CipherStick is a script that installs Bitcoin Core on Tails. The legacy in-tree 
 
 1. **Fast Setup**: CipherStick can be completed by non-technologists with minimal effort in under an hour.
 
-1. **CipherStick Cloning**: CipherStick installations can be cloned for friends and family, saving time required to sync the blockchain for the recipient and providing an additional encrypted wallet backup for the CipherStick cloned.
+1. **CipherStick Cloning**: CipherStick installations can be cloned for friends and family, saving time required to sync the blockchain for the recipient. Clone is offered only while no wallets or keys are saved in Persistent Storage.
 
-1. **CipherStick Backup USBs**: CipherStick creates backup USB sticks of itself, saving time in case of USB loss or damage.
+1. **CipherStick Backup USBs**: CipherStick creates backup USB sticks of itself once wallets or keys are saved, protecting that data, and saving time in case of USB loss or damage.
 
 ## Disadvantages
 

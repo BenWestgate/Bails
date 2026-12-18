@@ -8,7 +8,16 @@
 # that they should be tested at least once a year, ideally twice or
 # quarterly. The file is removed after backup is complete.
 
+# Chains running now, one per line; no -chain= means main.
+chains=$(pgrep -a -x bitcoin-qt | sed 's/.*-chain=\([a-z0-9]*\).*/\1/;t;s/.*/main/')
 stop-btc
 #TODO move file described above into the autostart
 tails-installer --backup
+status=$?
 #TODO remove that file
+# Relaunch every chain that was running before the copy.
+for chain in $chains; do
+    DONT_ASK_DONATIONS=1 wrapped bitcoin-qt -min -chain="$chain" \
+        -startupnotify=chainstate-preload &
+done
+exit $status
