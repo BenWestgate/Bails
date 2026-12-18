@@ -59,6 +59,30 @@ A CryoStick only checks addresses.
 The tool never unlocks, signs, or broadcasts. QR transfers are unencrypted.
 Sending uses explicit paste; unrelated clipboard contents are not read.
 
+## Test a spend before large deposits
+
+A matching address shows the wallet can receive, not that you can spend.
+Before a large deposit, prove that your codex32 backup and CryoStick can
+sign:
+
+1. Receive a small amount and wait for it to confirm.
+
+2. On the CipherStick, choose **Receive** for a new address of the same
+   wallet, then send the coins there by
+   [moving the transaction for signing](#move-a-transaction-for-signing).
+   On the CryoStick, sign with a wallet freshly restored from your
+   codex32 shares, such as a
+   [memory-only wallet](CRYOSTICK.md#keep-the-signing-wallet-in-memory-only).
+
+3. Check that the transaction confirms and the balance returns, less
+   the fee.
+
+If the CryoStick cannot fully sign, even with the wallet unlocked, do
+not deposit to it until a test spend succeeds.
+
+Until a funded wallet has sent once, the CipherStick reminds you each time
+Bitcoin Core starts, once it has synced.
+
 ## Use encrypted removable storage instead
 
 If there is no webcam or a QR is too large, use a separate encrypted USB
