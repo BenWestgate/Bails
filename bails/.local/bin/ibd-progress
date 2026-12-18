@@ -40,6 +40,13 @@ export ICON="--window-icon=$LOCAL_DIR/share/icons/bails128.png"
 # A CryoStick never syncs. Backups confirmed offsite in the last 6 months
 # are done; older ones fade unpowered (JEDEC: 1 year at 30 C), so refresh.
 [ -e "$LOCAL_DIR/state/cryostick" ] && exit 0
+# Wallets or keys saved since the last backup aren't on it: back up again.
+# secrets-saved is the same rule the menu uses to offer Backup over Clone.
+known="$LOCAL_DIR/state/ibd_secrets"
+now="$("$BIN_DIR"/secrets-saved)"
+[ -e "$LOCAL_DIR/state/ibd_backedup" ] && [ ! -e "$known" ] && printf '%s\n' "$now" > "$known"
+[ -e "$known" ] && [ -n "$now" ] && grep -qvxFf "$known" <<< "$now" &&
+    rm -f "$LOCAL_DIR/state/ibd_backedup" "$LOCAL_DIR/state/ibd_distributed"
 distributed="$LOCAL_DIR/state/ibd_distributed"
 [ -n "$(find "$distributed" -mtime -182 2>/dev/null)" ] && exit 0
 if [ -e "$distributed" ]; then
@@ -61,7 +68,11 @@ if ((LOCATIONS > 2)); then plurtt=are; else plurtt=is; fi
 [ -e $LOCAL_DIR/state/ibd_backedup ] || if bitcoin-cli getblockchaininfo 2>/dev/null |
     grep -E '"initialblockdownload"[[:space:]]*:[[:space:]]*false' >/dev/null; then
     zenity --notification --text="Time to backup CipherStick."
-    until zenity --warning --title='Backup is Mandatory' --text="It is mandatory to create at least $((LOCATIONS-1)) backup CipherStick$plur.\n\nYou must backup now to save your Bitcoin blockchain data and wallets.\n\nYou will need:\n\n\t• $((LOCATIONS-1)) USB stick$plur of at least 32 GB. Unused devices are more reliable.\n\t• We recommend making your backup CipherStick$plur look different than your current CipherStick.\n\t• $((LOCATIONS-1)) cool, safe, discreet, off-site location$plur.\n\nWarning: If you fail to create an offsite backup\nand something happens to this CipherStick, you will have to redo the entire initial block download and you will <b>LOSE ALL BITCOINS DEPOSITED</b> to new wallets\!\n\nClick OK to begin backup." --width=480 $ICON; do
+    # Watch-only wallets lose labels, history and which addresses were
+    # handed out, so count them too.
+    loss=''
+    "$BIN_DIR"/secrets-saved >/dev/null && loss=", and lose the wallets and keys saved on it: <b>ALL BITCOINS</b> in wallets you can't restore from codex32 cards, and the labels, history and handed-out addresses of every wallet, so you could reuse an address"
+    until zenity --warning --title='Backup is Mandatory' --text="It is mandatory to create at least $((LOCATIONS-1)) backup CipherStick$plur.\n\nYou must backup now to save your Bitcoin blockchain data and wallets.\n\nYou will need:\n\n\t• $((LOCATIONS-1)) USB stick$plur of at least 32 GB. Unused devices are more reliable.\n\t• We recommend making your backup CipherStick$plur look different than your current CipherStick.\n\t• $((LOCATIONS-1)) cool, safe, discreet, off-site location$plur.\n\nWarning: If you fail to create an offsite backup and something happens to this CipherStick, you will have to redo the entire initial block download$loss.\n\nClick OK to begin backup." --width=480 $ICON; do
         sleep $((++zz))
         zenity --notification --text="You must make a backup to continue using CipherStick safely"
     done
@@ -71,7 +82,7 @@ else
 fi
 
 # Create backup Tails USBs
-[ -e $LOCAL_DIR/state/ibd_backedup ] || { for ((i=1; i<LOCATIONS; i++)); do
+[ -e $LOCAL_DIR/state/ibd_backedup ] || { now="$("$BIN_DIR"/secrets-saved)"; for ((i=1; i<LOCATIONS; i++)); do
     zenity --notification --text="Create backup CipherStick $i of $((LOCATIONS-1))."
     if [ "$PASS" ]; then
         until echo "$PASS" | $LOCAL_DIR/bin/bails-backup Create -; do
@@ -85,7 +96,7 @@ fi
         done
     fi
 # creates a file to avoid backing up again if postponed due to not distributing backups yet.
-done; touch $LOCAL_DIR/state/ibd_backedup; }
+done; touch $LOCAL_DIR/state/ibd_backedup; printf '%s\n' "$now" > "$known"; }
 
 [ -e $LOCAL_DIR/state/ibd_backedup ] && zenity --info --title="Backup CipherStick$plur created" --text="Test your backup CipherStick$plur: start each one before storing it in a cool, safe, discreet location. After your backup CipherStick$plur $plurtt geographically distributed, CipherStick is safe to be used with significant funds." $ICON --timeout=15
 
@@ -96,7 +107,7 @@ if [ -e $LOCAL_DIR/state/ibd_backedup ]; then
         touch $LOCAL_DIR/state/ibd_distributed
         exit 0
     fi
-    zenity --warning --title='Risk of Bitcoin data loss' --text='Warning: If you fund a wallet but do not geographically distribute your backup USB sticks and something happens to your current location, you will <b>LOSE ALL YOUR BITCOINS</b>!\n\nMake sure you understand this risk.' $ICON &
+    "$BIN_DIR"/secrets-saved >/dev/null && zenity --warning --title='Risk of Bitcoin loss' $ICON --text="Until your backups are offsite, if something happens to your current location you will lose the wallets and keys on this stick, including <b>ALL BITCOINS</b> in wallets you can't restore from codex32 cards." &
     # wait 24 hours
     sleep 86400
 fi
