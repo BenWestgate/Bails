@@ -79,6 +79,17 @@ In the next steps, you will shut down the computer. To be able to follow the res
 1. Follow the instructions on Screen.
 1. You're Done!
    - [Share your feedback, questions and suggestions](https://github.com/BenWestgate/Bails/issues/new) to make CipherStick even better!
+
+### After setup
+
+These guides are also in **CipherStick** ▸ **Help** ▸ **Guides**.
+
+1. [Back up](docs/backups.md) after the first sync and keep backups safe.
+1. [Make your first deposit safely](docs/first-deposit.md): check the address, deposit a little, test a spend.
+1. [Practise on signet](docs/signet.md) and [make a CryoStick](docs/offline-signing.md) to sign offline.
+1. [Leave it unattended safely](docs/faq.md#what-should-i-do-before-leaving-cipherstick-or-cryostick-unattended) and [keep it updated](docs/updating.md).
+
+All guides: [docs/README.md](docs/README.md).
    
 ### CipherStick is [shareware](https://en.wikipedia.org/wiki/Samizdat).
 
@@ -91,7 +102,7 @@ In the next steps, you will shut down the computer. To be able to follow the res
 
 # Support resources
 
-For support and discussion join our [telegram channel](https://t.me/bails_support).
+For support and discussion use [GitHub Discussions](https://github.com/BenWestgate/Bails/discussions).
 
 For more reading see our [guides](docs/README.md), starting with [backups](docs/backups.md), and the [Frequently Asked Questions](docs/faq.md).
 
