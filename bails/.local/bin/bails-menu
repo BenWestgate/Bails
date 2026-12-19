@@ -68,9 +68,16 @@ Bitcoin Core will continue to connect to both clearnet and Tor (onion) peers.' -
 # Open a guide that ships on the stick; works offline too.
 guides() {
     local pick
-    pick=$(zenity --list --title=Guides --column=File --column=Guide --hide-column=1 \
-        CRYOSTICK.md 'CryoStick: offline signing' BITCOIN_QR.md 'Bitcoin QR' \
-        FAQ.md 'Questions and answers') && [ -n "$pick" ] &&
+    pick=$(zenity --list --title=Guides --width=480 --height=500 \
+        --column=File --column=Guide --hide-column=1 \
+        backups.md 'Back up your stick and codex32 cards' \
+        first-deposit.md 'Make your first deposit safely' \
+        backups.md 'Restore a wallet from codex32 cards' \
+        signet.md 'Practise with free test coins' \
+        offline-signing.md 'Make and use a CryoStick (offline signing stick)' \
+        bitcoin-qr.md 'Send, receive and sign with QR codes' \
+        updating.md 'Update CipherStick, Core or a CryoStick' \
+        faq.md 'Other questions') && [ -n "$pick" ] &&
         xdg-open "$XDG_DATA_HOME/bails/docs/$pick"
 }
 

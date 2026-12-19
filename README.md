@@ -84,10 +84,12 @@ In the next steps, you will shut down the computer. To be able to follow the res
 
 These guides are also in **CipherStick** ▸ **Help** ▸ **Guides**.
 
-1. [Make a CryoStick](docs/CRYOSTICK.md#make-a-cryostick) to create your wallet and sign offline, and [practise on signet](docs/CRYOSTICK.md#practise-on-signet).
-1. [Back up](docs/FAQ.md#how-do-i-make-a-backup-cipherstick) after the first sync and [keep backups safe](docs/FAQ.md#how-should-i-handle-my-backup-cipherstick).
-1. [Check a receiving address](docs/BITCOIN_QR.md#check-a-receiving-address) and [test a spend](docs/BITCOIN_QR.md) before large deposits.
-1. [Leave it unattended safely](docs/FAQ.md#what-should-i-do-before-leaving-cipherstick-or-cryostick-unattended) and [keep it updated](docs/FAQ.md#how-do-i-update-cipherstick).
+1. [Back up](docs/backups.md) after the first sync and keep backups safe.
+1. [Make your first deposit safely](docs/first-deposit.md): check the address, deposit a little, test a spend.
+1. [Practise on signet](docs/signet.md) and [make a CryoStick](docs/offline-signing.md) to sign offline.
+1. [Leave it unattended safely](docs/faq.md#what-should-i-do-before-leaving-cipherstick-or-cryostick-unattended) and [keep it updated](docs/updating.md).
+
+All guides: [docs/README.md](docs/README.md).
    
 ### CipherStick is [shareware](https://en.wikipedia.org/wiki/Samizdat).
 
