@@ -157,6 +157,9 @@ Treat CipherStick as a single-purpose Bitcoin computer. Use Tor Browser only for
 
 Every other app you run adds risk, even inside Tails. CipherStick can't uninstall the apps that come with Tails, so the safest habit is simply not to open them.
 
+## Does CipherStick make coins I bought with ID (KYC) private?
+No. Tor hides your IP address, but the exchange still knows which coins it sent you, and anyone it shares records with can follow them on-chain to your CipherStick wallet and on to whoever you pay. Keep KYC and non-KYC coins apart: don't spend them together in one transaction (use Bitcoin Core's coin control, under **Settings > Options > Wallet**). Breaking the link takes a coinjoin, which CipherStick doesn't do yet. See the Bitcoin Wiki's [Privacy](https://en.bitcoin.it/wiki/Privacy) page.
+
 ## How can I copy the block chain from a Bitcoin node I already have?
 By copying the _blocks_ and _chainstate_ folders from your Bitcoin [data directory](https://github.com/bitcoin/bitcoin/blob/master/doc/files.md#data-directory-location). If you don't trust this node is not compromised, do NOT do this, wait for CipherStick to synchronize.
 
