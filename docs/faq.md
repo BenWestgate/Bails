@@ -42,7 +42,7 @@ In [an earlier thread](https://old.reddit.com/r/Bitcoin/comments/jp2fp3/opinion_
 
 He recommends an old laptop that never goes online instead.
 
-CipherStick runs Bitcoin Core on an ordinary laptop you already have. For offline signing, a [CryoStick](CRYOSTICK.md) turns an old laptop into a signer that never connects to a network. CryoStick is still experimental: it cannot yet check receive addresses, so see its [still to do](CRYOSTICK.md#still-to-do) list before trusting it with savings.
+CipherStick runs Bitcoin Core on an ordinary laptop you already have. For offline signing, a [CryoStick](offline-signing.md) turns an old laptop into a signer that never connects to a network. CryoStick is still experimental: it cannot yet check receive addresses, so see its [still to do](offline-signing.md#still-to-do) list before trusting it with savings.
 
 For large savings, Maxwell suggests a 2-of-2 multisig wallet. One key is on a tamper-evident hardware wallet, and the other is on an independent open-source signer, such as Bitcoin Core signing PSBTs on an old Linux laptop. Then a compromised device or supply chain cannot spend on its own. CipherStick does not set up this multisig for you yet; see [future multisig scope](DESIGN_SCOPE.md#future-multisig-and-inheritance-scope).
 
@@ -105,7 +105,7 @@ In addition to [Tails' recommendations](https://tails.net/doc/about/requirements
 - [Desktops with 16GB RAM](https://amzn.to/3OkLaSR)
 - [Laptops with 16GB RAM](https://amzn.to/3YiM2MB)
 
-Once you are synced, nearly any computer will be fast enough to stay caught up as long as you use CipherStick regularly, especially if you have a [recommended USB stick](https://github.com/BenWestgate/Bails/blob/master/docs/FAQ.md#i-dont-have-a-USB-stick-what-one-should-i-get)
+Once you are synced, nearly any computer will be fast enough to stay caught up as long as you use CipherStick regularly, especially if you have a [recommended USB stick](#i-dont-have-a-usb-stick-what-one-should-i-get)
 
 ## What type of backup USB stick should I get?
 

@@ -75,7 +75,7 @@ pattern has changed, someone may have opened it.
 ## Move the watch-only wallet to your CipherStick
 
 Choose **CipherStick** > **Bitcoin QR**.
-See [Bitcoin QR](BITCOIN_QR.md) to transfer a watch-only wallet, check receiving
+See [Bitcoin QR](bitcoin-qr.md) to transfer a watch-only wallet, check receiving
 addresses, and move transactions for signing. The guide also explains file
 transfer using encrypted removable storage when a webcam is unavailable or a
 QR is too large.
@@ -94,7 +94,7 @@ Bitcoin Core keeps signet wallets apart from your real ones.
    to the CipherStick.
 3. In Tor Browser, get coins for a **Receive** address from a signet
    faucet, such as <https://signetfaucet.com>. Then
-   [send some](BITCOIN_QR.md#move-a-transaction-for-signing).
+   [send some](bitcoin-qr.md#move-a-transaction-for-signing).
 
 On an older installation, edit Persistent Storage's
 `dotfiles/.bitcoin/bitcoin.conf` before its first `[main]` line: delete

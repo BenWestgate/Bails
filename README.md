@@ -36,9 +36,9 @@ Bitcoin Core provides **exclusive privacy features**, making it challenging for 
 
 ## You need
 - **1 USB stick** or memory card, 32 GB minimum
-    - If you need a USB stick, see our [recommended USB sticks](https://github.com/BenWestgate/Bails/blob/master/docs/FAQ.md#what-type-of-flash-drive-should-i-get) for top speed
+    - If you need a USB stick, see our [recommended USB sticks](docs/faq.md#i-dont-have-a-usb-stick-what-one-should-i-get) for top speed
 - **3 GB of RAM** computer made in the last 15 years
-    - If you need a computer, see our [recommended computers](https://github.com/BenWestgate/Bails/blob/master/docs/FAQ.md#i-dont-have-a-computer-what-type-should-i-get) to save money
+    - If you need a computer, see our [recommended computers](docs/faq.md#i-dont-have-a-computer-what-type-should-i-get) to save money
 - **A smartphone** to follow the instructions
 - **Pen or pencil**
 - **Couple pieces of paper**
@@ -93,7 +93,7 @@ In the next steps, you will shut down the computer. To be able to follow the res
 
 For support and discussion join our [telegram channel](https://t.me/bails_support).
 
-For more reading checkout our [Frequently Asked Questions](docs/FAQ.md).
+For more reading checkout our [Frequently Asked Questions](docs/faq.md).
 
 To contact Ben Westgate by email `benwestgate@protonmail.com`.
 
