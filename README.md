@@ -93,7 +93,7 @@ In the next steps, you will shut down the computer. To be able to follow the res
 
 For support and discussion join our [telegram channel](https://t.me/bails_support).
 
-For more reading checkout our [Frequently Asked Questions](docs/faq.md).
+For more reading see our [guides](docs/README.md), starting with [backups](docs/backups.md), and the [Frequently Asked Questions](docs/faq.md).
 
 To contact Ben Westgate by email `benwestgate@protonmail.com`.
 

@@ -1,5 +1,8 @@
 # Bitcoin QR
 
+Read this to move a watch-only wallet, check an address, or sign a
+transaction between a CipherStick and a CryoStick by QR code.
+
 Choose **CipherStick** > **Bitcoin QR**.
 Keep QR images open until scanned. Close the camera window to cancel;
 scanning also stops after three minutes.

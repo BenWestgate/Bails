@@ -1,3 +1,8 @@
+# Frequently asked questions
+
+Read this for hardware choices, sync speed and other questions the
+[guides](README.md) do not answer.
+
 # Before use
 ## What is CipherStick?
 
@@ -108,11 +113,7 @@ In addition to [Tails' recommendations](https://tails.net/doc/about/requirements
 Once you are synced, nearly any computer will be fast enough to stay caught up as long as you use CipherStick regularly, especially if you have a [recommended USB stick](#i-dont-have-a-usb-stick-what-one-should-i-get)
 
 ## What type of backup USB stick should I get?
-
-1. Equal size to your primary CipherStick helps avoid pruning.
-2. A fast write speed makes backing up faster.
-3. Industrial SD cards and may retain data longer than "MLC" or "TLC" USB sticks.
-4. Your backup USBs won't need fast read performance and can be cheaper models.
+See [Backups](backups.md#choose-a-backup-usb-stick).
 
 # During Setup
 
@@ -121,7 +122,7 @@ Once you are synced, nearly any computer will be fast enough to stay caught up a
 In short, if you know who they are, know their GPG fingerprint belongs to them and believe they could have reviewed the Bitcoin Core source code and built it, then you can trust their signature. If you don't trust anyone on the list, ask someone trustworthy who they would trust. Or go back and click "Skip" to let the CipherStick developers choose whose signatures to trust.
 
 ## Does it matter what order I enter shares when restoring?
-No. Codex32 shares can be entered in any order until the recovery threshold is reached. The removed legacy CipherStick wallet flow is no longer the supported restoration interface.
+See [Backups](backups.md#restore-from-codex32-shares).
 
 ## How do I make this go faster?
 1. Check that your internet bandwidth is not slow. You can't sync faster than you can download and the blockchain is over 700 GB.
@@ -150,7 +151,7 @@ If you shutdown Bitcoin Core safely, waiting for it to exit before shutting down
 If you shutdown Tails without exiting Bitcoin Core safely, or by yanking the USB stick out, it is possible to corrupt the blockchain database and lose your progress. Only remove the USB to shutdown Tails in an emergency.
 
 ## How do I update CipherStick?
-Click **Applications > Favorites > CipherStick > Settings > Update CipherStick**. Make sure you still Trust this repository and it has retained a good reputation before doing so.
+See [Updating](updating.md).
 
 ## Can I browse the web on my CipherStick?
 Treat CipherStick as a single-purpose Bitcoin computer. Use Tor Browser only for what directly comes before a bitcoin transaction, such as opening an invoice or a CipherStick bug report, and avoid it entirely when the wallet holds large amounts. Don't download files or type terminal commands you don't understand.
@@ -165,29 +166,8 @@ By copying the _blocks_ and _chainstate_ folders from your Bitcoin [data directo
 **Internal drive**: Read [Accessing the internal hard disk](https://tails.net/doc/advanced_topics/internal_hard_disk/index.en.html) first. You must restart and set an administration password on the Welcome Screen. Then you can access the internal drive in the Files browser to copy the _chainstate_ and _blocks_ folders to _~/Persistent/.bitcoin/_.
 
 ## How do I make a backup CipherStick?
-Get a USB stick at least the same size  as your current CipherStick then:
-
-1. Close Bitcoin Core (Ctrl+Q)
-2. Wait for it to shutdown safely
-3. Applications > Tails Cloner
-4. Check "Clone the Current Persistent Storage"
-5. Select your target USB stick (or SD card)
-6. You will be prompted for a passphrase
-  - We recommend using the same one as the current Persistent Storage so that it is easier to remember
-  - You could use an off-site codex32 share as the passphrase if you're worried about forgetting your passphrase
-    - Just don't store that share in the same place as the backup USB stick!! 
-7. The device will be turned into an exact copy of your current CipherStick.
-8. Test it if you'd like, then store it some place cool and safe from tampering.
-
-If you want to use a smaller USB stick for the backup you may have to prune your current block chain data first so that it will fit. You can find this setting in Bitcoin Core > Options.
-![image](https://github.com/BenWestgate/Bails/assets/73506583/0eca8bfb-1ea5-466c-bdb2-929936c7347e)
+See [Backups](backups.md#make-a-backup-cipherstick).
 
 ## How should I handle my backup CipherStick?
-1. Keep it under lock and key and/or hidden and ideally in a tamper evident way.
-   - If someone skilled tampers with your CipherStick _**and** you use it without noticing_ they could monitor your activity or steal your bitcoins.
-   - This is true of all Bitcoin wallet hardware, I am just honest, unlike some marketers.
-2. Keep it cool, high temperatures can cause premature data loss.
-3. Make your backup CipherStick look different from your current CipherStick.
-4. We recommend using the same passphrase as your current Tails so it is easier to remember.
-5. Update or create a new backup CipherStick at least every 6 months, more often without A/C.
-6. You can use a third USB stick to create a new backup CipherStick to quickly replace an off-site backup CipherStick.
+See [Backups](backups.md#store-your-backup-cipherstick).
+
