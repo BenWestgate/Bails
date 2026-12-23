@@ -40,7 +40,7 @@ CipherStick is a script that installs Bitcoin Core on Tails. The legacy in-tree 
 
 While CipherStick provides the best balance of privacy, security, ease of use, and cost when storing privacy-critical sums of bitcoin, it has the following disadvantages that might not be expected:
 
-1. **Setup Time**: Completing the setup requires investing approximately 45 minutes spread over a couple of days.
+1. **Setup Time**: Completing the setup requires investing approximately 45 minutes spread over a few hours while Bitcoin Core syncs.
 
 1. **Persistent Storage Passphrase Loss**: Losing the Tails Persistent Storage passphrase can make its encrypted contents inaccessible, so wallet recovery material must be backed up separately.
 
