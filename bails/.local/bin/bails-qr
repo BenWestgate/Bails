@@ -63,10 +63,13 @@ print(json.dumps(d))' "$directory/multipath" < "$directory/listed" > "$directory
 }
 import_wallet() {
     json 'assert isinstance(d["wallet_name"], str); labels=d.get("labels", {}); assert isinstance(labels, dict) and all(isinstance(v, str) for v in labels.values()); assert isinstance(d["descriptors"], list) and d["descriptors"]; print(json.dumps(d["descriptors"], separators=(",", ":")))' < "$directory/data" > "$directory/descriptors"
-    name=$(dialog --entry --text='Choose a new watch-only wallet name.') || exit 0
-    [[ -n "$name" && "$name" != *[/\\]* && "$name" != . && "$name" != .. ]] || fail 'Use a nonempty wallet name without slashes.'
+    name=$(dialog --entry --text='Choose a new watch-only wallet name. Start it with /tmp/ to forget the wallet at shutdown.') || exit 0
+    # Tails keeps /tmp in memory.
+    base=${name#/tmp/}
+    [[ -n "$base" && "$base" != *[/\\]* && "$base" != . && "$base" != .. ]] || fail 'Use a nonempty wallet name without slashes, optionally after /tmp/.'
     rpc -named createwallet wallet_name="$name" disable_private_keys=true blank=true >/dev/null
-    rpc -rpcwallet="$name" -stdin importdescriptors < "$directory/descriptors" > "$directory/results"
+    # The rescan can take hours.
+    rpc -rpcclienttimeout=0 -rpcwallet="$name" -stdin importdescriptors < "$directory/descriptors" > "$directory/results"
     # A failed rescan (pruned or assumeutxo node) still imports the descriptors.
     json 'errors = [x["error"]["message"] for x in d if x["success"] is not True]
 rescan = [e for e in errors if e.startswith("Rescan failed")]
