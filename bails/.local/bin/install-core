@@ -274,7 +274,11 @@ sed 's/bitcoin=electrum/bitcoin=bitcoin-qt/g' /usr/share/applications/mimeinfo.c
     install_write_failed 'Could not persist the Bitcoin URI handler.'
 # Configure data directory
 # Keep the user's bitcoin.conf; the tarball's sample is a first-install default.
-[ -e "$DOTFILES/.bitcoin/bitcoin.conf" ] && rm -v "$LOCAL_DIR/bitcoin.conf"
+if [ -e "$DOTFILES/.bitcoin/bitcoin.conf" ]; then
+  rm -v "$LOCAL_DIR/bitcoin.conf"
+else  # Spend an address's coins together, for privacy
+  sed -i 's/#avoidpartialspends=1/avoidpartialspends=1/' "$LOCAL_DIR/bitcoin.conf"
+fi
 rsync -vhb --ignore-missing-args --remove-source-files \
   "$LOCAL_DIR"/{bitcoin.conf,README.md} "$DOTFILES/.bitcoin" ||
     install_write_failed 'Could not persist the Bitcoin Core configuration.'
