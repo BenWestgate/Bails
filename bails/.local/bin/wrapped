@@ -89,9 +89,19 @@ blocks=$(du --total "$DATA_DIR"/blocks/{blk,rev}*.dat 2>/dev/null | tail -1 | cu
 chainstate=$(du --summarize "$DATA_DIR/chainstate" 2>/dev/null | cut -f1)
 assumed=$(sed -n 's/^chain_state_gb=//p' /live/persistence/TailsData_unlocked/dotfiles/.local/state/core-assumed-sizes 2>/dev/null)
 growth=$(( ${assumed:-0} * 10**9 / 1024 - ${chainstate:-0} ))
+# AssumeUTXO: room for a second chainstate, and the rest of a pending download
+if compgen -G "$DATA_DIR/utxo-*.dat.from" >/dev/null; then
+    snap=$(du --total "$DATA_DIR"/utxo-*.dat 2>/dev/null | tail -1 | cut -f1)
+    growth=$(( growth + 10**10 / 1024 - ${snap:-0} ))
+fi
+if [ -e "$DATA_DIR/chainstate_snapshot" ] || [ -n "${snap:-}" ]; then
+    snap=$(du --summarize "$DATA_DIR/chainstate_snapshot" 2>/dev/null | cut -f1)
+    growth=$(( growth + ${assumed:-0} * 10**9 / 1024 - ${snap:-0} ))
+fi
 reserve=$(( ${assumed:-0} * 1024 + 1024 > 10240 ? ${assumed:-0} * 1024 + 1024 : 10240 ))
 room=$(( ($(df --output=avail "$DATA_DIR" | tail -1) + ${blocks:-0} - (growth > 0 ? growth : 0))/1024 - reserve ))
-space=$(( room > 1907 ? room : 1907 ))
+min=1907 && [ -n "${snap+x}" ] && min=550 # Two chainstates on a small stick
+space=$(( room > min ? room : min ))
 # Refit bitcoin.conf's prune when it is over 1 GiB from leaving the reserve free.
 conf=/live/persistence/TailsData_unlocked/dotfiles/.bitcoin/bitcoin.conf
 conf_prune=$(grep -m1 '^prune=' "$conf" | cut -d= -f2)
@@ -101,7 +111,7 @@ if [ -z "$conf_prune" ] || ((conf_prune > 1 && conf_prune != space &&
     sed -i "0,/^#*prune=.*/s//prune=$space/" "$conf" &&
         conf_prune=$(grep -m1 '^prune=' "$conf" | cut -d= -f2)
 fi
-# If the GUI's prune, or even 1907, leaves <1 GiB free, lower it for this run.
+# If the GUI's prune, or even the minimum, leaves <1 GiB free, lower it for this run.
 old_prune=$(grep '"prune":' "$DATA_DIR/settings.json" | cut -d\" -f4)
 old_prune=${old_prune:-$conf_prune}
 fit=$(( space < room + reserve ? space : (room + reserve > 550 ? room + reserve : 550) ))
