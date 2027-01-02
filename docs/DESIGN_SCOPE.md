@@ -6,18 +6,18 @@ The current alpha is primarily an installer and configuration layer for a dedica
 - Help configure Tails Persistent Storage for Bitcoin Core.
 - Install and configure Bitcoin Core on Tails.
 - Provide passphrase memorization assistance.
-- Install the pinned `python-codex32` graphical application for Codex32 backup and recovery.
+- Install the pinned `python-codex32` graphical application for codex32 backup and recovery.
 
-No general-purpose wallet coordinator is bundled or installed. The supported `python-codex32` application is limited to Codex32 backup and recovery through Bitcoin Core.
+No general-purpose wallet coordinator is bundled or installed. The supported `python-codex32` application is limited to codex32 backup and recovery through Bitcoin Core.
 
-The legacy custom wallet and bundled Codex32 implementation have been removed from this repository. Their supported replacement is the pinned `python-codex32` application. The current Clone and Backup menu workflows remain separate unfinished work.
+The legacy custom wallet and bundled codex32 implementation have been removed from this repository. Their supported replacement is the pinned `python-codex32` application. The menu runs Tails Cloner as Clone while no wallets or keys are saved in Persistent Storage, and as Backup once they are.
 
 ## Legacy MVP scope
 
 The historical MVP included the following goals. Items in this section describe past implementation intent, not current support guarantees:
 
-- Create and restore a Codex32 seed backup.
-- Create a standard derivation-path wallet from a Codex32 seed.
+- Create and restore a codex32 seed backup.
+- Create a standard derivation-path wallet from a codex32 seed.
 - Encrypt wallet material with a memorized passphrase.
 
 ## In progress or planned
@@ -26,13 +26,13 @@ The historical MVP included the following goals. Items in this section describe 
 - Reminders after initial block download to create a backup.
 - Use AssumeUTXO to shorten time to usefulness.
 - Watch-only and panic-mode wallet workflows.
-- Optional Codex32 QR workflows.
+- Optional codex32 QR workflows.
 
 ## Future offline signing scope
 
 No supported offline-signing implementation exists today. Potential future work includes:
 
-- an amnesic/stateless signer that recovers a signing wallet from Codex32 shares and forgets private keys on shutdown;
+- an amnesic/stateless signer that recovers a signing wallet from codex32 shares and forgets private keys on shutdown;
 - descriptor and PSBT transfer across an air gap;
 - offline read-only signing devices;
 - watch-only wallets for monitoring savings.
