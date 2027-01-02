@@ -8,7 +8,7 @@ CipherStick grew from the question:
 
 Because projects like **CipherStick** exist and work, the more people who use them, the less likely Bitcoin bans will ever be attempted.
 
-I believe it's extremely secure in relation to the effort it takes to setup and use: you get an isolated security focused free and open-source operating system, strong encryption, Tor, verified signatures, and a Bitcoin Core full node in under an hour. Codex32 backup tooling is maintained separately from CipherStick's removed legacy wallet implementation. And it doesn't need a dedicated PC, just a dedicated USB stick.
+I believe it's extremely secure in relation to the effort it takes to setup and use: you get an isolated security focused free and open-source operating system, strong encryption, Tor, verified signatures, and a Bitcoin Core full node in under an hour. codex32 backup tooling is maintained separately from CipherStick's removed legacy wallet implementation. And it doesn't need a dedicated PC, just a dedicated USB stick.
 
 Other options with similar privacy and setup time span either: aren't free, are more error prone and/or give weaker security. 
 
@@ -24,7 +24,7 @@ You don't need any storage available on your test laptop. You just need a 32+ GB
 
 CipherStick uses [pruning](https://bitcoin.org/en/release/v0.12.0#wallet-pruning) when the USB stick is less than 1 TB. All block chain data will be downloaded and verified but the oldest blocks will be removed so your USB stick does not run out of space. Unless you wish to restore an old wallet, this doesn't matter.
 
-## What is the difference between Codex32, Shamir Secret Sharing and Multisig?
+## What is the difference between codex32, Shamir Secret Sharing and Multisig?
 
 [Andrew Polestra: What is Shamir Secret Sharing and how does it compare to Multisig?](https://youtu.be/jDjEEX0ASxY?si=vooa8JA858EmRME6&t=1209)
 
@@ -42,7 +42,7 @@ In [an earlier thread](https://old.reddit.com/r/Bitcoin/comments/jp2fp3/opinion_
 
 He recommends an old laptop that never goes online instead.
 
-CipherStick runs Bitcoin Core on an ordinary laptop you already have. For offline signing, a [CryoStick](CRYOSTICK.md) turns an old laptop into a signer that never connects to a network. CryoStick is still experimental: it cannot yet check receive addresses, so see its [still to do](CRYOSTICK.md#still-to-do) list before trusting it with savings.
+CipherStick runs Bitcoin Core on an ordinary laptop you already have. For offline signing, a [CryoStick](CRYOSTICK.md) turns an old laptop into a signer that never connects to a network.
 
 For large savings, Maxwell suggests a 2-of-2 multisig wallet. One key is on a tamper-evident hardware wallet, and the other is on an independent open-source signer, such as Bitcoin Core signing PSBTs on an old Linux laptop. Then a compromised device or supply chain cannot spend on its own. CipherStick does not set up this multisig for you yet; see [future multisig scope](DESIGN_SCOPE.md#future-multisig-and-inheritance-scope).
 
@@ -121,7 +121,7 @@ Once you are synced, nearly any computer will be fast enough to stay caught up a
 In short, if you know who they are, know their GPG fingerprint belongs to them and believe they could have reviewed the Bitcoin Core source code and built it, then you can trust their signature. If you don't trust anyone on the list, ask someone trustworthy who they would trust. Or go back and click "Skip" to let the CipherStick developers choose whose signatures to trust.
 
 ## Does it matter what order I enter shares when restoring?
-No. Codex32 shares can be entered in any order until the recovery threshold is reached. The removed legacy CipherStick wallet flow is no longer the supported restoration interface.
+No. codex32 shares can be entered in any order until the recovery threshold is reached. The removed legacy CipherStick wallet flow is no longer the supported restoration interface.
 
 ## How do I make this go faster?
 1. Check that your internet bandwidth is not slow. You can't sync faster than you can download and the blockchain is over 700 GB.
